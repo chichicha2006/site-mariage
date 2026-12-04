@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../AuthContext";
+import PasswordInput from "../components/PasswordInput";
 
 export default function Login() {
   const { login } = useAuth();
@@ -32,14 +33,19 @@ export default function Login() {
       <form onSubmit={onSubmit}>
         <label>
           Email ou pseudo
-          <input value={identifier} onChange={(e) => setIdentifier(e.target.value)} required />
+          <input
+            value={identifier}
+            onChange={(e) => setIdentifier(e.target.value)}
+            autoComplete="username"
+            required
+          />
         </label>
         <label>
           Mot de passe
-          <input
-            type="password"
+          <PasswordInput
             value={password}
             onChange={(e) => setPassword(e.target.value)}
+            autoComplete="current-password"
             required
           />
         </label>

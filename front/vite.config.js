@@ -20,6 +20,9 @@ export default defineConfig({
     host: '0.0.0.0',
     allowedHosts: [
       'celestial-bok-commodity.ngrok-free.dev'
-    ]
+    ],
+    proxy: {
+      '/api': 'http://localhost:3000',
+    },
   }
 })

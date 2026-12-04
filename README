@@ -1,0 +1,33 @@
+back/
+├── package.json
+├── .env
+├── server.js
+├── db.js
+├── models/
+│   └── User.js          (nouveau)
+├── middleware/
+│   └── auth.js
+└── routes/
+    ├── auth.js
+    └── admin.js
+
+front/
+├── package.json        (généré par Vite)
+├── vite.config.js
+├── index.html
+└── src/
+    ├── main.jsx
+    ├── App.jsx
+    ├── api.js
+    ├── AuthContext.jsx
+    ├── index.css
+    ├── components/
+    │   ├── Navbar.jsx
+    │   └── ProtectedRoute.jsx
+    └── pages/
+        ├── Home.jsx
+        ├── Register.jsx
+        ├── Login.jsx
+        ├── Pending.jsx
+        ├── Profile.jsx
+        └── Admin.jsx

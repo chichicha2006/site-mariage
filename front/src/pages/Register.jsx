@@ -1,320 +1,621 @@
-import { useEffect, useState, useRef } from "react";
-import { api } from "../api";
-import UserDetails from "../components/UserDetails";
+import { useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
+import { useAuth } from "../AuthContext";
+import PasswordInput from "../components/PasswordInput";
+import PasswordStrength from "../components/PasswordStrength";
+import Select from "react-select";
+import countries from "i18n-iso-countries";
+import ISO6391 from "iso-639-1";
+import "flag-icons/css/flag-icons.min.css";
 
-const FILTERS = [
-  { key: "pending", label: "En attente" },
-  { key: "approved", label: "Validés" },
-  { key: "rejected", label: "Refusés" },
-  { key: "all", label: "Tous" },
-];
+// Liste des pays
+const nomsPays = new Intl.DisplayNames(["fr"], {
+  type: "region"
+});
 
-const STATUS_LABEL = {
-  pending: "En attente",
-  approved: "Validé",
-  rejected: "Refusé"
-};
+const listePays = Object.keys(countries.getAlpha2Codes())
+  .map(code => ({
+    value: nomsPays.of(code),
+    label: nomsPays.of(code),
+    code: code.toLowerCase()
+  }))
+  .sort((a, b) => a.label.localeCompare(b.label, "fr"));
 
-export default function Admin() {
+// Liste des langues
+const nomsLangues = new Intl.DisplayNames(["fr"], {
+  type: "language"
+});
 
-  const [filter, setFilter] = useState("pending");
-  const [users, setUsers] = useState([]);
-  const [stats, setStats] = useState({
-    pending: 0,
-    approved: 0,
-    rejected: 0
+const listeLangues = [
+  ...ISO6391.getAllCodes().map(code => ({
+    value: nomsLangues.of(code),
+    label: nomsLangues.of(code)
+  })),
+  { value: "Darija", label: "Darija" },
+  { value: "Tamazight", label: "Tamazight" }
+].sort((a, b) => a.label.localeCompare(b.label, "fr"));
+
+export default function Register() {
+  const { register } = useAuth();
+  const navigate = useNavigate();
+
+  const [form, setForm] = useState({
+    pseudo: "",
+    nom: "",
+    prenom: "",
+    email: "",
+    password: "",
+    confirmPassword: "",
+    dateNaissance: "",
+    sexe: "",
+    whatsapp: "",
+    pays: "",
+    ville: "",
+    taille: "",
+    statutCivil: "",
+    nombreEnfants: "",
+    statutProfessionnel: "",
+    langues: [],
+    minhaj: "",
+    tenueVestimentaire: "",
+    apprentissageReligieux: "",
+    personnalite: "",
+    projets: "",
+    profilRecherche: "",
+    criteresRedhibitoires: "",
+    acceptePolygamie: "",
+    accepteEnfants: ""
   });
 
   const [error, setError] = useState("");
+  const [submitting, setSubmitting] = useState(false);
 
-  // Gestion des détails
-  const [selectedUser, setSelectedUser] = useState(null);
-  const [loadingDetails, setLoadingDetails] = useState(null);
-  const detailsRef = useRef(null);
-
-  // Charger les utilisateurs et les statistiques
-  const load = async () => {
-    try {
-      const query = filter === "all" ? "" : `?status=${filter}`;
-
-      const [u, s] = await Promise.all([
-        api(`/admin/users${query}`),
-        api("/admin/stats")
-      ]);
-
-      setUsers(u.users);
-      setStats(s.stats);
-      setError("");
-
-    } catch (err) {
-      setError(err.message);
-    }
+  const onChange = (e) => {
+    setForm(prev => ({
+      ...prev,
+      [e.target.name]: e.target.value
+    }));
   };
 
-  useEffect(() => {
-    load();
-  }, [filter]);
+  const mismatch =
+    form.confirmPassword.length > 0 &&
+    form.password !== form.confirmPassword;
 
-  // Valider ou refuser un utilisateur
-  const setStatus = async (id, status) => {
-    try {
-      await api(`/admin/users/${id}/status`, {
-        method: "PATCH",
-        body: { status }
-      });
+  const match =
+    form.confirmPassword.length > 0 &&
+    form.password === form.confirmPassword;
 
-      load();
+  // Date maximale : 16 ans minimum
+  const dateMax = new Date();
+  dateMax.setUTCFullYear(dateMax.getUTCFullYear() - 16);
 
-    } catch (err) {
-      setError(err.message);
-    }
-  };
-
-  // Consulter le dossier complet
-  const openDetails = async (id) => {
-    setLoadingDetails(id);
+  const onSubmit = async (e) => {
+    e.preventDefault();
     setError("");
 
-    try {
-      const data = await api(`/admin/users/${id}`);
+    if (form.password !== form.confirmPassword) {
+      setError("Les mots de passe ne correspondent pas.");
+      return;
+    }
 
-      setSelectedUser(data.user);
-      detailsRef.current?.showModal();
+    if (!form.pays || form.langues.length === 0) {
+      setError("Veuillez sélectionner votre pays et vos langues.");
+      return;
+    }
+
+    if (
+      !["oui", "non"].includes(form.acceptePolygamie) ||
+      !["oui", "non"].includes(form.accepteEnfants)
+    ) {
+      setError("Veuillez répondre aux questions matrimoniales.");
+      return;
+    }
+
+    setSubmitting(true);
+
+    try {
+      const { confirmPassword, ...data } = form;
+
+      await register({
+        ...data,
+        taille: Number(form.taille),
+        nombreEnfants: Number(form.nombreEnfants),
+        acceptePolygamie: form.acceptePolygamie === "oui",
+        accepteEnfants: form.accepteEnfants === "oui"
+      });
+
+      navigate("/attente");
 
     } catch (err) {
       setError(err.message);
 
     } finally {
-      setLoadingDetails(null);
-    }
-  };
-
-  // Supprimer un utilisateur
-  const remove = async (id, pseudo) => {
-    if (!window.confirm(`Supprimer définitivement ${pseudo} ?`)) {
-      return;
-    }
-
-    try {
-      await api(`/admin/users/${id}`, {
-        method: "DELETE"
-      });
-
-      load();
-
-    } catch (err) {
-      setError(err.message);
+      setSubmitting(false);
     }
   };
 
   return (
-    <div className="admin-page">
+    <div className="card register-card">
 
-      <h2>Panneau administrateur</h2>
+      <h2>Inscription</h2>
 
-      {/* Statistiques */}
-      <div className="stats">
+      <p className="muted">
+        Ta demande sera examinée par un administrateur.
+        Tous les champs sont obligatoires.
+      </p>
 
-        <div className="card stat">
-          <span className="stat-number">
-            {stats.pending}
-          </span>
-          <span className="muted">En attente</span>
-        </div>
+      <form onSubmit={onSubmit}>
 
-        <div className="card stat">
-          <span className="stat-number">
-            {stats.approved}
-          </span>
-          <span className="muted">Validés</span>
-        </div>
+        {/* INFORMATIONS PERSONNELLES */}
+        <section className="form-section">
 
-        <div className="card stat">
-          <span className="stat-number">
-            {stats.rejected}
-          </span>
-          <span className="muted">Refusés</span>
-        </div>
+          <h3>Informations personnelles</h3>
 
-      </div>
+          <div className="register-grid">
 
-      {/* Filtres */}
-      <div className="tabs">
+            <label>
+              Prénom
+              <input
+                name="prenom"
+                value={form.prenom}
+                onChange={onChange}
+                required
+              />
+            </label>
 
-        {FILTERS.map((f) => (
-          <button
-            key={f.key}
-            className={`tab ${filter === f.key ? "active" : ""}`}
-            onClick={() => setFilter(f.key)}
-          >
-            {f.label}
-          </button>
-        ))}
+            <label>
+              Nom
+              <input
+                name="nom"
+                value={form.nom}
+                onChange={onChange}
+                required
+              />
+            </label>
 
-      </div>
+            <label>
+              Pseudo
+              <input
+                name="pseudo"
+                value={form.pseudo}
+                onChange={onChange}
+                required
+              />
+            </label>
 
-      {/* Messages d'erreur */}
-      {error && (
-        <p className="alert alert-error">
-          {error}
-        </p>
-      )}
+            <label>
+              Date de naissance
+              <input
+                type="date"
+                name="dateNaissance"
+                max={dateMax.toISOString().slice(0, 10)}
+                value={form.dateNaissance}
+                onChange={onChange}
+                required
+              />
+            </label>
 
-      {/* Tableau des utilisateurs */}
-      <div className="card table-wrap">
-
-        {users.length === 0 ? (
-
-          <p className="muted center">
-            Aucune demande ici.
-          </p>
-
-        ) : (
-
-          <table>
-
-            <thead>
-              <tr>
-                <th>Pseudo</th>
-                <th>Prénom</th>
-                <th>Nom</th>
-                <th>Âge</th>
-                <th>Email</th>
-                <th>Date</th>
-                <th>Statut</th>
-                <th>Actions</th>
-                <th>Voir</th>
-              </tr>
-            </thead>
-
-            <tbody>
-
-              {users.map((u) => (
-
-                <tr key={u.id}>
-
-                  <td data-label="Pseudo">
-                    {u.pseudo}
-                  </td>
-
-                  <td data-label="Prénom">
-                    {u.prenom}
-                  </td>
-
-                  <td data-label="Nom">
-                    {u.nom}
-                  </td>
-
-                  <td data-label="Âge">
-                    {u.age}
-                  </td>
-
-                  <td data-label="Email">
-                    {u.email}
-                  </td>
-
-                  <td data-label="Date">
-                    {new Date(u.created_at).toLocaleDateString("fr-FR")}
-                  </td>
-
-                  <td data-label="Statut">
-                    <span className={`badge badge-${u.status}`}>
-                      {STATUS_LABEL[u.status]}
-                    </span>
-                  </td>
-
-                  <td data-label="Actions">
-
-                    <div className="actions">
-
-                      {u.status !== "approved" && (
-                        <button
-                          className="btn btn-success btn-sm"
-                          onClick={() => setStatus(u.id, "approved")}
-                        >
-                          Valider
-                        </button>
-                      )}
-
-                      {u.status !== "rejected" && (
-                        <button
-                          className="btn btn-warn btn-sm"
-                          onClick={() => setStatus(u.id, "rejected")}
-                        >
-                          Refuser
-                        </button>
-                      )}
-
-                      <button
-                        className="btn btn-danger btn-sm"
-                        onClick={() => remove(u.id, u.pseudo)}
-                      >
-                        Supprimer
-                      </button>
-
-                    </div>
-
-                  </td>
-
-                  <td data-label="Voir">
-
-                    <button
-                      className="btn btn-primary btn-sm"
-                      onClick={() => openDetails(u.id)}
-                      disabled={loadingDetails !== null}
-                    >
-                      {loadingDetails === u.id
-                        ? "Chargement..."
-                        : "Détails"}
-                    </button>
-
-                  </td>
-
-                </tr>
-
-              ))}
-
-            </tbody>
-
-          </table>
-
-        )}
-
-      </div>
-
-      {/* Fenêtre des détails utilisateur */}
-      <dialog
-        ref={detailsRef}
-        className="details-modal"
-        onClose={() => setSelectedUser(null)}
-        aria-labelledby="details-title"
-      >
-
-        {selectedUser && (
-
-          <>
-            <div className="details-header">
-
-              <h2 id="details-title">
-                Dossier de {selectedUser.prenom}
-              </h2>
-
-              <button
-                className="btn btn-ghost btn-sm"
-                onClick={() => detailsRef.current?.close()}
+            <label>
+              Sexe
+              <select
+                name="sexe"
+                value={form.sexe}
+                onChange={onChange}
+                required
               >
-                Fermer
-              </button>
+                <option value="">Sélectionner</option>
+                <option value="Homme">Homme</option>
+                <option value="Femme">Femme</option>
+              </select>
+            </label>
+
+            <label>
+              Taille (cm)
+              <input
+                type="number"
+                name="taille"
+                min="1"
+                step="1"
+                placeholder="Ex : 175"
+                value={form.taille}
+                onChange={onChange}
+                required
+              />
+            </label>
+
+            <div className="select-field">
+
+              <label htmlFor="pays">
+                Pays de résidence
+              </label>
+
+              <Select
+                inputId="pays"
+                classNamePrefix="custom-select"
+                options={listePays}
+                placeholder="Rechercher un pays..."
+                noOptionsMessage={() => "Aucun pays trouvé"}
+                value={listePays.find(
+                  pays => pays.value === form.pays
+                ) || null}
+                onChange={option => setForm(prev => ({
+                  ...prev,
+                  pays: option?.value || ""
+                }))}
+                formatOptionLabel={option => (
+                  <span className="country-option">
+                    <span
+                      className={`fi fi-${option.code}`}
+                      aria-hidden="true"
+                    />
+                    {option.label}
+                  </span>
+                )}
+                required
+              />
 
             </div>
 
-            <UserDetails user={selectedUser} />
+            <label>
+              Ville
+              <input
+                name="ville"
+                value={form.ville}
+                onChange={onChange}
+                required
+              />
+            </label>
 
-          </>
+            <label>
+              Numéro WhatsApp
+              <input
+                type="tel"
+                name="whatsapp"
+                placeholder="+33..."
+                value={form.whatsapp}
+                onChange={onChange}
+                required
+              />
+              <span className="field-note">
+                Visible uniquement par les administrateurs.
+              </span>
+            </label>
 
+            <label>
+              Adresse e-mail
+              <input
+                type="email"
+                name="email"
+                value={form.email}
+                onChange={onChange}
+                required
+              />
+            </label>
+
+          </div>
+
+        </section>
+
+        {/* SITUATION PERSONNELLE */}
+        <section className="form-section">
+
+          <h3>Situation personnelle</h3>
+
+          <div className="register-grid">
+
+            <label>
+              Statut civil
+              <select
+                name="statutCivil"
+                value={form.statutCivil}
+                onChange={onChange}
+                required
+              >
+                <option value="">Sélectionner</option>
+                <option>Célibataire</option>
+                <option>Divorcé(e)</option>
+                <option>Marié(e)</option>
+                <option>Veuf/Veuve</option>
+              </select>
+            </label>
+
+            <label>
+              Nombre d'enfants
+              <input
+                type="number"
+                name="nombreEnfants"
+                min="0"
+                step="1"
+                value={form.nombreEnfants}
+                onChange={onChange}
+                required
+              />
+            </label>
+
+            <label>
+              Statut professionnel
+              <select
+                name="statutProfessionnel"
+                value={form.statutProfessionnel}
+                onChange={onChange}
+                required
+              >
+                <option value="">Sélectionner</option>
+                <option>Salarié(e)</option>
+                <option>Indépendant(e)</option>
+                <option>Étudiant(e)</option>
+                <option>Au foyer</option>
+                <option>Sans emploi</option>
+                <option>Retraité(e)</option>
+                <option>Autre</option>
+              </select>
+            </label>
+
+            <div className="select-field">
+
+              <label htmlFor="langues">
+                Langues parlées
+              </label>
+
+              <Select
+                inputId="langues"
+                classNamePrefix="custom-select"
+                isMulti
+                options={listeLangues}
+                placeholder="Choisir les langues..."
+                noOptionsMessage={() => "Aucune langue trouvée"}
+                closeMenuOnSelect={false}
+                value={listeLangues.filter(langue =>
+                  form.langues.includes(langue.value)
+                )}
+                onChange={options => setForm(prev => ({
+                  ...prev,
+                  langues: options.map(option => option.value)
+                }))}
+                required
+              />
+
+            </div>
+
+          </div>
+
+        </section>
+
+        {/* RELIGION ET PRATIQUE */}
+        <section className="form-section">
+
+          <h3>Religion et pratique</h3>
+
+          <label>
+            Minhaj
+            <input
+              name="minhaj"
+              value={form.minhaj}
+              onChange={onChange}
+              required
+            />
+          </label>
+
+          <label>
+            Tenue vestimentaire
+            <textarea
+              name="tenueVestimentaire"
+              value={form.tenueVestimentaire}
+              onChange={onChange}
+              rows="3"
+              required
+            />
+          </label>
+
+          <label>
+            Apprentissage religieux
+            <textarea
+              name="apprentissageReligieux"
+              placeholder="Les cours que vous avez suivis ou que vous suivez..."
+              value={form.apprentissageReligieux}
+              onChange={onChange}
+              rows="4"
+              required
+            />
+          </label>
+
+        </section>
+
+        {/* PERSONNALITÉ ET PROJETS */}
+        <section className="form-section">
+
+          <h3>Personnalité et projets</h3>
+
+          <label>
+            Personnalité
+            <textarea
+              name="personnalite"
+              placeholder="Décrivez vos traits de caractère, vos qualités et vos défauts..."
+              value={form.personnalite}
+              onChange={onChange}
+              rows="5"
+              required
+            />
+          </label>
+
+          <label>
+            Projets
+            <textarea
+              name="projets"
+              placeholder="Quels sont vos projets à venir inshaAllah ?"
+              value={form.projets}
+              onChange={onChange}
+              rows="4"
+              required
+            />
+          </label>
+
+        </section>
+
+        {/* RECHERCHE MATRIMONIALE */}
+        <section className="form-section">
+
+          <h3>Recherche matrimoniale</h3>
+
+          <fieldset className="radio-field">
+
+            <legend>Accepte la polygamie</legend>
+
+            <div className="radio-group">
+
+              <label>
+                <input
+                  type="radio"
+                  name="acceptePolygamie"
+                  value="oui"
+                  checked={form.acceptePolygamie === "oui"}
+                  onChange={onChange}
+                  required
+                />
+                Oui
+              </label>
+
+              <label>
+                <input
+                  type="radio"
+                  name="acceptePolygamie"
+                  value="non"
+                  checked={form.acceptePolygamie === "non"}
+                  onChange={onChange}
+                  required
+                />
+                Non
+              </label>
+
+            </div>
+
+          </fieldset>
+
+          <fieldset className="radio-field">
+
+            <legend>Accepte les enfants</legend>
+
+            <div className="radio-group">
+
+              <label>
+                <input
+                  type="radio"
+                  name="accepteEnfants"
+                  value="oui"
+                  checked={form.accepteEnfants === "oui"}
+                  onChange={onChange}
+                  required
+                />
+                Oui
+              </label>
+
+              <label>
+                <input
+                  type="radio"
+                  name="accepteEnfants"
+                  value="non"
+                  checked={form.accepteEnfants === "non"}
+                  onChange={onChange}
+                  required
+                />
+                Non
+              </label>
+
+            </div>
+
+          </fieldset>
+
+          <label>
+            Profil recherché
+            <textarea
+              name="profilRecherche"
+              placeholder="Décrivez le profil de la personne recherchée..."
+              value={form.profilRecherche}
+              onChange={onChange}
+              rows="5"
+              required
+            />
+          </label>
+
+          <label>
+            Critères rédhibitoires
+            <textarea
+              name="criteresRedhibitoires"
+              placeholder="Quels sont vos critères non négociables ?"
+              value={form.criteresRedhibitoires}
+              onChange={onChange}
+              rows="4"
+              required
+            />
+          </label>
+
+        </section>
+
+        {/* SÉCURITÉ DU COMPTE */}
+        <section className="form-section">
+
+          <h3>Sécurité du compte</h3>
+
+          <label>
+            Mot de passe (8 caractères minimum)
+            <PasswordInput
+              name="password"
+              minLength="8"
+              value={form.password}
+              onChange={onChange}
+              autoComplete="new-password"
+              required
+            />
+          </label>
+
+          <PasswordStrength password={form.password} />
+
+          <label>
+            Confirmer le mot de passe
+            <PasswordInput
+              name="confirmPassword"
+              value={form.confirmPassword}
+              onChange={onChange}
+              autoComplete="new-password"
+              className={
+                mismatch ? "input-error" : match ? "input-ok" : ""
+              }
+              required
+            />
+          </label>
+
+          {mismatch && (
+            <p className="field-error">
+              Les mots de passe ne correspondent pas.
+            </p>
+          )}
+
+          {match && (
+            <p className="field-ok">
+              Les mots de passe correspondent.
+            </p>
+          )}
+
+        </section>
+
+        {error && (
+          <p className="alert alert-error">{error}</p>
         )}
 
-      </dialog>
+        <button
+          className="btn btn-primary btn-block"
+          disabled={submitting || mismatch}
+        >
+          {submitting
+            ? "Envoi..."
+            : "Envoyer ma demande d'inscription"}
+        </button>
+
+      </form>
+
+      <p className="muted center small">
+        Déjà un compte ? <Link to="/connexion">Se connecter</Link>
+      </p>
 
     </div>
   );

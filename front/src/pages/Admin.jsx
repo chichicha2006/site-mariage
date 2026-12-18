@@ -1,4 +1,5 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
+import UserDetails from "../components/UserDetails";
 import { api } from "../api";
 
 const FILTERS = [
@@ -15,6 +16,9 @@ export default function Admin() {
   const [users, setUsers] = useState([]);
   const [stats, setStats] = useState({ pending: 0, approved: 0, rejected: 0 });
   const [error, setError] = useState("");
+  const [selectedUser, setSelectedUser] = useState(null);
+  const [loadingDetails, setLoadingDetails] = useState(null);
+  const detailsRef = useRef(null);
 
   const load = async () => {
     try {
@@ -52,9 +56,8 @@ export default function Admin() {
   };
 
   return (
-    <div>
+    <div className="admin-page">
       <h2>Panneau administrateur</h2>
-
       <div className="stats">
         <div className="card stat">
           <span className="stat-number">{stats.pending}</span>

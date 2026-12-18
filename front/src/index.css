@@ -1,15 +1,21 @@
 :root {
-  --bg: #0f1117;
-  --surface: #181b24;
-  --surface-2: #222634;
-  --border: #2c3142;
-  --text: #e8eaf0;
-  --muted: #8b91a5;
-  --primary: #6c5ce7;
-  --primary-hover: #7d6ff0;
-  --success: #22c55e;
-  --warn: #f59e0b;
-  --danger: #ef4444;
+  --fig: #694557;
+  --pearl: #E8DDD1;
+  --bg: var(--pearl);
+  --surface: #FAF5F0;
+  --surface-2: #F0E6DD;
+  --border: #B49CA6;
+
+  --text: #392632;
+  --muted: #715363;
+
+  --primary: var(--fig);
+  --primary-hover: #533648;
+
+  --success: #356348;
+  --warn: #835119;
+  --danger: #A33345;
+
   --radius: 12px;
 }
 
@@ -51,8 +57,8 @@ h2 { font-size: 1.6rem; margin-bottom: 0.5rem; }
 
 /* ---------- Navbar ---------- */
 .navbar {
-  background: var(--surface);
-  border-bottom: 1px solid var(--border);
+  background: var(--fig);
+  border-bottom: 1px solid var(--primary-hover);
   position: sticky;
   top: 0;
   z-index: 10;
@@ -65,22 +71,34 @@ h2 { font-size: 1.6rem; margin-bottom: 0.5rem; }
   justify-content: space-between;
   align-items: center;
 }
-.logo {
-  font-size: 1.4rem;
-  font-weight: 700;
-  color: var(--text);
+.logo,
+.logo span,
+.nav-links a {
+  color: var(--pearl);
 }
-.logo span { color: var(--primary); }
-.logo:hover { text-decoration: none; }
-.nav-links {
-  display: flex;
-  align-items: center;
-  gap: 1.1rem;
-}
-.nav-links a { color: var(--muted); }
+
 .nav-links a.active,
-.nav-links a:hover { color: var(--text); text-decoration: none; }
-.nav-links a.btn-primary { color: #fff; }
+.nav-links a:hover {
+  color: #FFFFFF;
+}
+
+.nav-links a.btn-primary {
+  background: var(--pearl);
+  color: var(--fig);
+}
+
+.nav-links a.btn-primary:hover {
+  background: var(--surface);
+}
+
+.nav-links .btn-ghost {
+  color: var(--pearl);
+  border-color: var(--pearl);
+}
+
+.nav-links .btn-ghost:hover {
+  background: var(--primary-hover);
+}
 
 /* ---------- Boutons ---------- */
 .btn {
@@ -349,3 +367,21 @@ form input.input-ok { border-color: var(--success); }
 /* Cache l'icône œil intégrée d'Edge pour ne pas avoir deux icônes */
 input::-ms-reveal,
 input::-ms-clear { display: none; }
+
+
+.alert-error,
+.field-error {
+  color: var(--danger);
+}
+
+.btn-warn {
+  color: #FFFFFF;
+}
+
+.avatar {
+  color: var(--pearl);
+}
+
+.strength-bar {
+  background: var(--border);
+}

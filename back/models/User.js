@@ -1,73 +1,139 @@
 import mongoose from "mongoose";
 
-const requiredForUser = function () {
-  return this.role !== "admin";
-};
-
 const userSchema = new mongoose.Schema(
   {
-    // Informations du compte
-    pseudo: { type: String, required: true, unique: true, trim: true },
-    email: { type: String, required: true, unique: true, trim: true, lowercase: true },
-    passwordHash: { type: String, required: true, select: false },
+    pseudo: {
+      type: String,
+      required: true,
+      unique: true,
+      trim: true
+    },
 
-    // Informations personnelles
-    nom: { type: String, required: true, trim: true },
-    prenom: { type: String, required: true, trim: true },
-    age: { type: Number, required: true, min: 16, max: 120 },
-    dateNaissance: { type: Date, required: requiredForUser },
-    sexe: { type: String, enum: ["Homme", "Femme"], required: requiredForUser },
-    whatsapp: { type: String, trim: true, required: requiredForUser, select: false },
-    pays: { type: String, required: requiredForUser },
-    ville: { type: String, trim: true, required: requiredForUser },
-    taille: { type: Number, min: 1, required: requiredForUser },
+    email: {
+      type: String,
+      required: true,
+      unique: true,
+      trim: true,
+      lowercase: true
+    },
 
-    // Situation personnelle
+    passwordHash: {
+      type: String,
+      required: true,
+      select: false
+    },
+
+    nom: {
+      type: String,
+      required: true,
+      trim: true
+    },
+
+    prenom: {
+      type: String,
+      required: true,
+      trim: true
+    },
+
+    age: {
+      type: Number,
+      required: true,
+      min: 1,
+      max: 120
+    },
+
+    dateNaissance: {
+      type: Date
+    },
+
+    sexe: {
+      type: String,
+      enum: ["Homme", "Femme"]
+    },
+
+    whatsapp: {
+      type: String,
+      trim: true
+    },
+
+    pays: {
+      type: String,
+      trim: true
+    },
+
+    ville: {
+      type: String,
+      trim: true
+    },
+
+    taille: {
+      type: Number,
+      min: 1
+    },
+
     statutCivil: {
       type: String,
-      enum: ["Célibataire", "Divorcé(e)", "Marié(e)", "Veuf/Veuve"],
-      required: requiredForUser
+      trim: true
     },
 
     nombreEnfants: {
       type: Number,
-      min: 0,
-      required: requiredForUser
+      min: 0
     },
 
     statutProfessionnel: {
       type: String,
-      required: requiredForUser
+      trim: true
     },
 
     langues: {
       type: [String],
-      default: undefined,
-      required: requiredForUser,
-      validate: {
-        validator: function (value) {
-          return Array.isArray(value) && value.length > 0;
-        },
-        message: "Sélectionnez au moins une langue."
-      }
+      default: undefined
     },
 
-    // Religion et pratique
-    minhaj: { type: String, trim: true, required: requiredForUser },
-    tenueVestimentaire: { type: String, trim: true, required: requiredForUser },
-    apprentissageReligieux: { type: String, trim: true, required: requiredForUser },
+    minhaj: {
+      type: String,
+      trim: true
+    },
 
-    // Personnalité et projets
-    personnalite: { type: String, trim: true, required: requiredForUser },
-    projets: { type: String, trim: true, required: requiredForUser },
+    tenueVestimentaire: {
+      type: String,
+      trim: true
+    },
 
-    // Recherche matrimoniale
-    acceptePolygamie: { type: Boolean, required: requiredForUser },
-    accepteEnfants: { type: Boolean, required: requiredForUser },
-    profilRecherche: { type: String, trim: true, required: requiredForUser },
-    criteresRedhibitoires: { type: String, trim: true, required: requiredForUser },
+    apprentissageReligieux: {
+      type: String,
+      trim: true
+    },
 
-    // Gestion du compte
+    personnalite: {
+      type: String,
+      trim: true
+    },
+
+    projets: {
+      type: String,
+      trim: true
+    },
+
+    profilRecherche: {
+      type: String,
+      trim: true
+    },
+
+    criteresRedhibitoires: {
+      type: String,
+      trim: true
+    },
+
+    acceptePolygamie: {
+      type: Boolean
+    },
+
+    accepteEnfants: {
+      type: Boolean
+    },
+
     role: {
       type: String,
       enum: ["user", "admin"],
@@ -78,8 +144,9 @@ const userSchema = new mongoose.Schema(
       type: String,
       enum: ["pending", "approved", "rejected"],
       default: "pending"
-    },
+    }
   },
+
   {
     timestamps: true,
 
@@ -95,9 +162,12 @@ const userSchema = new mongoose.Schema(
         delete ret.passwordHash;
 
         return ret;
-      },
-    },
+      }
+    }
   }
 );
 
-export default mongoose.model("User", userSchema);
+export default mongoose.model(
+  "User",
+  userSchema
+);

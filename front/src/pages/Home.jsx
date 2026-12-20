@@ -6,29 +6,54 @@ export default function Home() {
 
   return (
     <section className="hero">
+
       <h1>
-        Bienvenue sur <span className="accent">MonSite</span>
+        Bienvenue sur{" "}
+        <span className="accent">
+          MonSite
+        </span>
       </h1>
-      <p className="muted">Rejoins la communauté. Ton inscription est validée par notre équipe.</p>
+
+      <p className="muted">
+        Rejoins la communauté.
+        Ton inscription est validée par notre équipe.
+      </p>
+
       {!user ? (
         <div className="hero-actions">
-          <Link to="/inscription" className="btn btn-primary">
+
+          <Link
+            to="/inscription"
+            className="btn btn-primary"
+          >
             Créer un compte
           </Link>
-          <Link to="/connexion" className="btn btn-ghost">
+
+          <Link
+            to="/connexion"
+            className="btn btn-ghost"
+          >
             Se connecter
           </Link>
+
         </div>
       ) : (
         <div className="hero-actions">
+
           <Link
-            to={user.role === "admin" ? "/admin" : user.status === "approved" ? "/profil" : "/attente"}
+            to={
+              user.role === "admin"
+                ? "/admin"
+                : "/espace-membre"
+            }
             className="btn btn-primary"
           >
             Accéder à mon espace
           </Link>
+
         </div>
       )}
+
     </section>
   );
 }

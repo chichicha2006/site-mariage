@@ -1,3 +1,4 @@
+
 import {
   Routes,
   Route,
@@ -9,7 +10,10 @@ import Navbar from "./components/Navbar";
 import ProtectedRoute from "./components/ProtectedRoute";
 
 import MemberLayout from "./components/member/MemberLayout";
-import { memberPages } from "./components/member/memberNavigation";
+
+import {
+  memberPages
+} from "./components/member/memberNavigation";
 
 import Home from "./pages/Home";
 import Register from "./pages/Register";
@@ -18,19 +22,28 @@ import Pending from "./pages/Pending";
 import Profile from "./pages/Profile";
 import Admin from "./pages/Admin";
 
+import Discover from "./pages/member/Discover";
+import MemberProfile from "./pages/member/MemberProfile";
+
 
 // STRUCTURE DU SITE PUBLIC
 
 function PublicLayout() {
+
   return (
+
     <>
+
       <Navbar />
 
       <main className="container">
         <Outlet />
       </main>
+
     </>
+
   );
+
 }
 
 
@@ -44,10 +57,13 @@ function EmptyMemberPage() {
 // ROUTES DE L'APPLICATION
 
 export default function App() {
+
   return (
+
     <Routes>
 
       {/* SITE PUBLIC ET ADMINISTRATION */}
+
       <Route element={<PublicLayout />}>
 
         <Route
@@ -82,7 +98,8 @@ export default function App() {
       </Route>
 
 
-      {/* COMPATIBILITÉ AVEC L'ANCIENNE ROUTE PROFIL */}
+      {/* ANCIENNE ROUTE PROFIL */}
+
       <Route
         path="/profil"
         element={
@@ -94,7 +111,8 @@ export default function App() {
       />
 
 
-      {/* ESPACE MEMBRE PROTÉGÉ */}
+      {/* ESPACE MEMBRE PROTEGE */}
+
       <Route
         path="/espace-membre"
         element={
@@ -105,26 +123,49 @@ export default function App() {
       >
 
         {/* TABLEAU DE BORD */}
+
         <Route
           index
           element={<EmptyMemberPage />}
         />
 
-        {/* PROFIL */}
+
+        {/* MON PROFIL */}
+
         <Route
           path="profil"
           element={<Profile />}
         />
 
+
+        {/* DECOUVRIR LES MEMBRES */}
+
+        <Route
+          path="decouvrir"
+          element={<Discover />}
+        />
+
+
+        {/* PROFIL DETAILLE D'UN MEMBRE */}
+
+        <Route
+          path="decouvrir/:id"
+          element={<MemberProfile />}
+        />
+
+
         {/* AUTRES RUBRIQUES */}
+
         {memberPages
           .filter(page =>
             ![
               "/espace-membre",
-              "/espace-membre/profil"
+              "/espace-membre/profil",
+              "/espace-membre/decouvrir"
             ].includes(page.path)
           )
           .map(page => (
+
             <Route
               key={page.path}
               path={page.path.replace(
@@ -133,8 +174,11 @@ export default function App() {
               )}
               element={<EmptyMemberPage />}
             />
-          ))
-        }
+
+          ))}
+
+
+        {/* PAGE MEMBRE INCONNUE */}
 
         <Route
           path="*"
@@ -150,11 +194,14 @@ export default function App() {
 
 
       {/* PAGE INCONNUE */}
+
       <Route
         path="*"
         element={<Navigate to="/" replace />}
       />
 
     </Routes>
+
   );
+
 }

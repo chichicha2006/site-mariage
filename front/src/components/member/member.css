@@ -468,3 +468,87 @@
     transition: none;
   }
 }
+
+/* Barre supérieure compacte */
+
+.member-main {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px 12px;
+}
+
+.member-topbar {
+  grid-column: 2;
+  grid-row: 1;
+
+  position: relative;
+  top: auto;
+
+  background: transparent;
+  box-shadow: none;
+
+  min-height: 0;
+  padding: 0;
+}
+
+.member-breadcrumb {
+  grid-column: 1;
+  grid-row: 1;
+
+  padding: 8px 12px;
+}
+
+.member-content {
+  grid-column: 1 / -1;
+  grid-row: 2;
+}
+
+/* Bouton notifications */
+
+.member-topbar-right > .member-icon-button {
+  background: var(--member-paper);
+  border-radius: 10px;
+  width: 42px;
+  height: 42px;
+}
+
+/* Bouton du compte */
+
+.member-account-menu {
+  border-left: none;
+  padding-left: 0;
+}
+
+.member-account-trigger {
+  background: var(--member-paper);
+  padding: 6px 12px;
+  border-radius: 10px;
+}
+
+/* Masquer le bouton du menu sur ordinateur */
+
+@media (min-width: 761px) {
+  .member-topbar > .member-icon-button {
+    display: none;
+  }
+}
+
+/* Conserver l'accès au menu sur mobile */
+
+@media (max-width: 760px) {
+  .member-topbar {
+    grid-column: 1 / -1;
+    grid-row: 1;
+    justify-content: space-between;
+  }
+
+  .member-breadcrumb {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+
+  .member-content {
+    grid-row: 3;
+  }
+}

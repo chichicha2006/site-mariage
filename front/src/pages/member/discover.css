@@ -1,0 +1,779 @@
+
+/* PALETTE DE COULEURS */
+
+.discover-page {
+  --d-fig: #694557;
+  --d-pearl: #E8DDD1;
+  --d-plum: #7E4F71;
+  --d-butter: #F1CE77;
+  --d-stone: #D9D0C3;
+
+  --d-paper: #FAF6F1;
+  --d-white: #FFFFFF;
+  --d-text: #392632;
+  --d-muted: #806B75;
+
+  color: var(--d-text);
+
+  max-width: 1500px;
+  margin: 0 auto;
+
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+
+
+/* TITRE DE LA PAGE */
+
+.discover-heading {
+  padding: 4px 0;
+}
+
+.discover-heading h1 {
+  font-size: clamp(26px, 3vw, 36px);
+  font-weight: 750;
+
+  color: var(--d-fig);
+
+  margin-bottom: 5px;
+}
+
+.discover-heading p {
+  font-size: 14px;
+  color: var(--d-muted);
+}
+
+
+/* CONTENEUR DES FILTRES */
+
+.discover-filters {
+  background: var(--d-paper);
+
+  border: 1px solid var(--d-stone);
+  border-radius: 16px;
+
+  padding: 22px;
+
+  box-shadow: 0 3px 14px #69455708;
+}
+
+.discover-filter-heading {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+
+  color: var(--d-fig);
+
+  margin-bottom: 20px;
+}
+
+.discover-filter-heading h2 {
+  font-size: 18px;
+  font-weight: 700;
+
+  margin: 0;
+}
+
+
+/* GRILLE DES FILTRES */
+
+.discover-filter-grid {
+  display: grid;
+
+  grid-template-columns:
+    repeat(auto-fit, minmax(155px, 1fr));
+
+  gap: 16px;
+
+  align-items: start;
+}
+
+.discover-filters label,
+.discover-field {
+  display: flex;
+  flex-direction: column;
+
+  min-width: 0;
+  gap: 7px;
+
+  font-size: 13px;
+  font-weight: 600;
+
+  color: var(--d-fig);
+
+  margin: 0;
+}
+
+.discover-filters input,
+.discover-filters select {
+  width: 100%;
+  min-width: 0;
+  min-height: 43px;
+
+  border: 1px solid var(--d-stone);
+  border-radius: 8px;
+
+  font: inherit;
+  font-size: 13px;
+  font-weight: 400;
+
+  background: var(--d-white);
+  color: var(--d-text);
+
+  padding: 10px 12px;
+
+  outline: none;
+}
+
+.discover-filters input::placeholder {
+  color: var(--d-muted);
+}
+
+.discover-filters input:focus,
+.discover-filters select:focus {
+  border-color: var(--d-plum);
+  box-shadow: 0 0 0 3px #7E4F7118;
+}
+
+
+/* SELECTS PAYS ET LANGUES */
+
+.discovery-select__control {
+  min-height: 43px !important;
+
+  border-color: var(--d-stone) !important;
+  border-radius: 8px !important;
+
+  background: var(--d-white) !important;
+
+  font-size: 13px;
+  font-weight: 400;
+}
+
+.discovery-select__control--is-focused {
+  border-color: var(--d-plum) !important;
+
+  box-shadow:
+    0 0 0 3px #7E4F7118 !important;
+}
+
+.discovery-select__menu {
+  z-index: 4 !important;
+  font-size: 13px;
+
+  color: var(--d-text);
+}
+
+.discovery-select__option--is-focused {
+  background: var(--d-pearl) !important;
+}
+
+.discovery-select__option--is-selected {
+  background: var(--d-fig) !important;
+  color: white !important;
+}
+
+.discovery-select__placeholder {
+  color: var(--d-muted) !important;
+}
+
+.discovery-select__single-value {
+  color: var(--d-text) !important;
+}
+
+.discovery-select__multi-value {
+  background: var(--d-pearl) !important;
+  border-radius: 5px !important;
+}
+
+.discovery-select__multi-value__label {
+  color: var(--d-fig) !important;
+}
+
+.discover-filters .discovery-select__input-container input {
+  min-height: 0;
+  padding: 0;
+  border: 0;
+
+  background: transparent;
+  box-shadow: none;
+}
+
+
+/* FILTRES AVANCES */
+
+.discover-page .discover-advanced-toggle {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+
+  background: transparent;
+  color: var(--d-fig);
+
+  font-size: 13px;
+  font-weight: 650;
+
+  border: 0;
+  border-top: 1px solid var(--d-stone);
+
+  width: 100%;
+
+  margin-top: 20px;
+  padding: 16px 0 6px;
+}
+
+.discover-chevron {
+  display: flex;
+  margin-left: auto;
+
+  transition: transform 0.2s;
+}
+
+.discover-chevron.rotated {
+  transform: rotate(180deg);
+}
+
+.discover-advanced {
+  margin-top: 16px;
+  margin-bottom: 6px;
+}
+
+
+/* BOUTONS */
+
+.discover-filter-actions {
+  display: flex;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 10px;
+
+  margin-top: 22px;
+}
+
+.discover-page .discover-button {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+
+  font-size: 13px;
+  font-weight: 650;
+
+  min-height: 42px;
+
+  padding: 10px 18px;
+
+  border: 1px solid transparent;
+  border-radius: 8px;
+
+  cursor: pointer;
+
+  transition:
+    background 0.15s,
+    border-color 0.15s;
+}
+
+.discover-page .discover-button-primary {
+  background: var(--d-fig);
+  color: var(--d-white);
+}
+
+.discover-page .discover-button-primary:hover {
+  background: var(--d-plum);
+}
+
+.discover-page .discover-button-secondary {
+  background: transparent;
+  color: var(--d-fig);
+
+  border-color: var(--d-stone);
+}
+
+.discover-page .discover-button-secondary:hover {
+  background: var(--d-pearl);
+}
+
+.discover-page .discover-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+
+/* RESULTATS */
+
+.discover-results-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+
+  gap: 10px;
+
+  margin-bottom: 16px;
+}
+
+.discover-results-heading h2 {
+  font-size: 17px;
+  color: var(--d-fig);
+  margin: 0;
+}
+
+.discover-results-heading span {
+  color: var(--d-muted);
+  font-size: 13px;
+}
+
+
+/* GRILLE DES PROFILS */
+
+.discover-profile-grid {
+  display: grid;
+
+  grid-template-columns:
+    repeat(auto-fill, minmax(220px, 1fr));
+
+  gap: 20px;
+}
+
+
+/* CARTE DE PROFIL */
+
+.discover-profile-card {
+  background: var(--d-paper);
+
+  border: 1px solid var(--d-stone);
+  border-radius: 15px;
+
+  overflow: hidden;
+
+  display: flex;
+  flex-direction: column;
+
+  box-shadow:
+    0 3px 10px #6945570a;
+
+  transition:
+    transform 0.2s,
+    box-shadow 0.2s;
+}
+
+.discover-profile-card:hover {
+  transform: translateY(-4px);
+
+  box-shadow:
+    0 8px 24px #69455718;
+}
+
+
+/* HAUT DE LA CARTE */
+
+.discover-card-cover {
+  height: 100px;
+
+  background:
+    linear-gradient(
+      135deg,
+      var(--d-fig),
+      var(--d-plum)
+    );
+
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+
+.discover-card-avatar {
+  width: 72px;
+  height: 72px;
+
+  border: 4px solid var(--d-paper);
+  border-radius: 50%;
+
+  background: var(--d-butter);
+  color: var(--d-fig);
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  font-size: 29px;
+  font-weight: 750;
+
+  transform: translateY(28px);
+}
+
+
+/* CONTENU DE LA CARTE */
+
+.discover-card-body {
+  padding: 40px 18px 18px;
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+
+  flex: 1;
+
+  text-align: center;
+  gap: 6px;
+}
+
+.discover-card-body h3 {
+  color: var(--d-fig);
+
+  font-size: 19px;
+  font-weight: 700;
+
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+.discover-card-age {
+  color: var(--d-text);
+  font-size: 14px;
+}
+
+.discover-card-location {
+  color: var(--d-muted);
+  font-size: 12px;
+
+  overflow-wrap: anywhere;
+}
+
+.discover-civil-status {
+  display: inline-flex;
+  align-items: center;
+
+  width: fit-content;
+
+  background: #F1CE7755;
+  color: var(--d-fig);
+
+  padding: 5px 12px;
+
+  border-radius: 20px;
+
+  font-size: 11px;
+  font-weight: 650;
+}
+
+.discover-card-body .discover-civil-status {
+  margin: 5px 0 12px;
+}
+
+.discover-card-link {
+  width: 100%;
+  margin-top: auto;
+}
+
+
+/* CHARGEMENT ET ETATS VIDES */
+
+.discover-empty {
+  min-height: 230px;
+
+  background: var(--d-paper);
+
+  border: 1px dashed var(--d-stone);
+  border-radius: 15px;
+
+  padding: 35px 20px;
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+
+  text-align: center;
+
+  color: var(--d-fig);
+}
+
+.discover-empty h3 {
+  font-size: 18px;
+}
+
+.discover-empty p {
+  font-size: 14px;
+  color: var(--d-muted);
+}
+
+.discover-error {
+  padding: 14px 18px;
+
+  background: #FBE8E8;
+  color: #983748;
+
+  border-radius: 8px;
+  border: 1px solid #E5B6BF;
+
+  font-size: 14px;
+}
+
+.discover-spinner {
+  width: 30px;
+  height: 30px;
+
+  border: 3px solid var(--d-stone);
+  border-top-color: var(--d-plum);
+
+  border-radius: 50%;
+
+  animation: discover-spin 0.8s linear infinite;
+}
+
+@keyframes discover-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+
+/* PAGINATION */
+
+.discover-pagination {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+
+  margin-top: 24px;
+}
+
+.discover-pagination span {
+  color: var(--d-fig);
+
+  font-size: 13px;
+  font-weight: 600;
+}
+
+
+/* RETOUR AU PROFIL */
+
+.discover-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+
+  width: fit-content;
+
+  color: var(--d-fig);
+
+  font-size: 13px;
+  font-weight: 650;
+}
+
+.discover-back-arrow {
+  display: flex;
+  transform: rotate(180deg);
+}
+
+
+/* EN-TETE DU PROFIL DETAILLE */
+
+.member-profile-header {
+  background:
+    linear-gradient(
+      135deg,
+      var(--d-fig),
+      var(--d-plum)
+    );
+
+  border-radius: 16px;
+
+  padding: 30px;
+
+  display: flex;
+  align-items: center;
+  gap: 25px;
+
+  color: var(--d-white);
+}
+
+.member-profile-avatar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 90px;
+  height: 90px;
+
+  flex-shrink: 0;
+
+  border-radius: 50%;
+
+  background: var(--d-butter);
+  color: var(--d-fig);
+
+  font-size: 36px;
+  font-weight: 750;
+}
+
+.member-profile-identity {
+  min-width: 0;
+}
+
+.member-profile-identity h1 {
+  font-size: 27px;
+
+  overflow-wrap: anywhere;
+}
+
+.member-profile-identity p {
+  color: var(--d-pearl);
+
+  font-size: 14px;
+
+  margin-bottom: 12px;
+}
+
+.member-profile-header .discover-civil-status {
+  background: var(--d-butter);
+}
+
+
+/* SECTIONS DU PROFIL */
+
+.member-profile-section {
+  background: var(--d-paper);
+
+  border: 1px solid var(--d-stone);
+  border-radius: 14px;
+
+  padding: 24px;
+}
+
+.member-profile-section h2 {
+  color: var(--d-fig);
+  font-size: 18px;
+
+  padding-bottom: 13px;
+  margin-bottom: 18px;
+
+  border-bottom: 1px solid var(--d-stone);
+}
+
+.member-profile-info-grid {
+  display: grid;
+
+  grid-template-columns:
+    repeat(auto-fit, minmax(220px, 1fr));
+
+  gap: 18px;
+}
+
+.member-profile-information {
+  min-width: 0;
+}
+
+.member-profile-information dt {
+  font-size: 12px;
+  font-weight: 650;
+
+  color: var(--d-muted);
+
+  margin-bottom: 5px;
+}
+
+.member-profile-information dd {
+  color: var(--d-text);
+
+  font-size: 14px;
+
+  margin: 0;
+
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+
+/* RESPONSIVE */
+
+@media (max-width: 760px) {
+
+  .discover-page {
+    gap: 16px;
+  }
+
+  .discover-filters {
+    padding: 16px;
+  }
+
+  .discover-profile-grid {
+    grid-template-columns:
+      repeat(2, minmax(0, 1fr));
+
+    gap: 12px;
+  }
+
+  .discover-filter-actions {
+    justify-content: stretch;
+  }
+
+  .discover-filter-actions .discover-button {
+    flex: 1;
+  }
+
+  .discover-card-body {
+    padding: 36px 12px 12px;
+  }
+
+  .member-profile-header {
+    padding: 20px;
+    gap: 15px;
+  }
+
+  .member-profile-avatar {
+    width: 65px;
+    height: 65px;
+
+    font-size: 27px;
+  }
+
+  .member-profile-identity h1 {
+    font-size: 22px;
+  }
+
+  .member-profile-section {
+    padding: 18px;
+  }
+
+}
+
+@media (max-width: 420px) {
+
+  .discover-filter-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .discover-profile-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .member-profile-info-grid {
+    grid-template-columns: 1fr;
+  }
+
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+  .discover-profile-card,
+  .discover-chevron {
+    transition: none;
+  }
+
+  .discover-profile-card:hover {
+    transform: none;
+  }
+
+  .discover-spinner {
+    animation: none;
+  }
+
+}
+.discover-field .discovery-select__control {
+  margin-top: 6px;
+}

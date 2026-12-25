@@ -7,11 +7,16 @@ import cors from "cors";
 import bcrypt from "bcryptjs";
 
 import { connectDB } from "./db.js";
+
 import User from "./models/User.js";
+import ExchangeRequest from "./models/ExchangeRequest.js";
 
 import authRoutes from "./routes/auth.js";
 import adminRoutes from "./routes/admin.js";
 import memberRoutes from "./routes/members.js";
+
+import exchangeRequestRoutes
+  from "./routes/exchangeRequests.js";
 
 
 const app = express();
@@ -26,8 +31,15 @@ app.use(express.json());
 // ROUTES API
 
 app.use("/api/auth", authRoutes);
+
 app.use("/api/admin", adminRoutes);
+
 app.use("/api/members", memberRoutes);
+
+app.use(
+  "/api/exchange-requests",
+  exchangeRequestRoutes
+);
 
 
 // GESTION GLOBALE DES ERREURS
@@ -35,14 +47,17 @@ app.use("/api/members", memberRoutes);
 app.use((err, req, res, next) => {
 
   if (err.code === 11000) {
+
     return res.status(409).json({
-      error: "Pseudo ou email déjà utilisé."
+      error:
+        "Une donnée identique existe déjà."
     });
+
   }
 
   console.error(err);
 
-  res.status(500).json({
+  return res.status(500).json({
     error: "Erreur serveur."
   });
 
@@ -56,17 +71,24 @@ async function start() {
   await connectDB();
 
 
-  // Création automatique du compte admin
+  // CREATION DES INDEX DES DEMANDES
+
+  await ExchangeRequest.createIndexes();
+
+
+  // CREATION AUTOMATIQUE DU COMPTE ADMIN
 
   const adminExists = await User.findOne({
     role: "admin"
   });
+
 
   if (!adminExists) {
 
     await User.create({
 
       pseudo: process.env.ADMIN_PSEUDO,
+
       email: process.env.ADMIN_EMAIL,
 
       passwordHash: bcrypt.hashSync(
@@ -75,9 +97,13 @@ async function start() {
       ),
 
       nom: "Admin",
+
       prenom: "Admin",
+
       age: 99,
+
       role: "admin",
+
       status: "approved"
 
     });
@@ -92,11 +118,25 @@ async function start() {
   const PORT = process.env.PORT || 3000;
 
   app.listen(PORT, () =>
+
     console.log(
       `API sur http://localhost:${PORT}`
     )
+
   );
 
 }
 
-start();
+
+// LANCEMENT
+
+start().catch(error => {
+
+  console.error(
+    "Erreur au démarrage du serveur :",
+    error
+  );
+
+  process.exit(1);
+
+});

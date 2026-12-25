@@ -7,9 +7,12 @@ import {
 } from "react-router-dom";
 
 import Navbar from "./components/Navbar";
-import ProtectedRoute from "./components/ProtectedRoute";
 
-import MemberLayout from "./components/member/MemberLayout";
+import ProtectedRoute
+  from "./components/ProtectedRoute";
+
+import MemberLayout
+  from "./components/member/MemberLayout";
 
 import {
   memberPages
@@ -23,7 +26,11 @@ import Profile from "./pages/Profile";
 import Admin from "./pages/Admin";
 
 import Discover from "./pages/member/Discover";
-import MemberProfile from "./pages/member/MemberProfile";
+
+import MemberProfile
+  from "./pages/member/MemberProfile";
+
+import Requests from "./pages/member/Requests";
 
 
 // STRUCTURE DU SITE PUBLIC
@@ -89,9 +96,11 @@ export default function App() {
         <Route
           path="/admin"
           element={
+
             <ProtectedRoute adminOnly>
               <Admin />
             </ProtectedRoute>
+
           }
         />
 
@@ -103,10 +112,12 @@ export default function App() {
       <Route
         path="/profil"
         element={
+
           <Navigate
             to="/espace-membre/profil"
             replace
           />
+
         }
       />
 
@@ -116,9 +127,11 @@ export default function App() {
       <Route
         path="/espace-membre"
         element={
+
           <ProtectedRoute approvedOnly>
             <MemberLayout />
           </ProtectedRoute>
+
         }
       >
 
@@ -138,7 +151,7 @@ export default function App() {
         />
 
 
-        {/* DECOUVRIR LES MEMBRES */}
+        {/* DECOUVRIR */}
 
         <Route
           path="decouvrir"
@@ -146,7 +159,7 @@ export default function App() {
         />
 
 
-        {/* PROFIL DETAILLE D'UN MEMBRE */}
+        {/* PROFIL DETAILLE */}
 
         <Route
           path="decouvrir/:id"
@@ -154,16 +167,30 @@ export default function App() {
         />
 
 
+        {/* MES DEMANDES */}
+
+        <Route
+          path="demandes"
+          element={<Requests />}
+        />
+
+
         {/* AUTRES RUBRIQUES */}
 
         {memberPages
+
           .filter(page =>
+
             ![
               "/espace-membre",
               "/espace-membre/profil",
-              "/espace-membre/decouvrir"
+              "/espace-membre/decouvrir",
+              "/espace-membre/demandes"
+
             ].includes(page.path)
+
           )
+
           .map(page => (
 
             <Route
@@ -183,10 +210,12 @@ export default function App() {
         <Route
           path="*"
           element={
+
             <Navigate
               to="/espace-membre"
               replace
             />
+
           }
         />
 

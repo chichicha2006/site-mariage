@@ -9,7 +9,11 @@ import {
 
 import { api } from "../../api";
 
-import MemberIcon from "../../components/member/MemberIcon";
+import MemberIcon
+  from "../../components/member/MemberIcon";
+
+import ExchangeRequestPanel
+  from "../../components/member/ExchangeRequestPanel";
 
 import "./discover.css";
 
@@ -73,7 +77,9 @@ function ProfileSection({ title, children }) {
       <h2>{title}</h2>
 
       <dl className="member-profile-info-grid">
+
         {children}
+
       </dl>
 
     </section>
@@ -82,6 +88,8 @@ function ProfileSection({ title, children }) {
 
 }
 
+
+// PROFIL DETAILLE
 
 export default function MemberProfile() {
 
@@ -96,21 +104,39 @@ export default function MemberProfile() {
   const [error, setError] = useState("");
 
 
-  const backPath =
-    typeof location.state?.from === "string" &&
-    (
-      location.state.from ===
-        "/espace-membre/decouvrir" ||
+  // PAGE DE RETOUR
 
-      location.state.from.startsWith(
-        "/espace-membre/decouvrir?"
-      )
+  const from = location.state?.from;
+
+  const allowedPaths = [
+    "/espace-membre/decouvrir",
+    "/espace-membre/demandes"
+  ];
+
+
+  const backPath =
+
+    typeof from === "string" &&
+
+    allowedPaths.some(path =>
+
+      from === path ||
+      from.startsWith(`${path}?`)
+
     )
 
-      ? location.state.from
+      ? from
 
       : "/espace-membre/decouvrir";
 
+
+  const fromRequests =
+    backPath.startsWith(
+      "/espace-membre/demandes"
+    );
+
+
+  // CHARGEMENT DU PROFIL
 
   useEffect(() => {
 
@@ -125,7 +151,9 @@ export default function MemberProfile() {
       try {
 
         const data = await api(
+
           `/members/${encodeURIComponent(id)}`
+
         );
 
         if (!cancelled) {
@@ -169,10 +197,19 @@ export default function MemberProfile() {
       >
 
         <span className="discover-back-arrow">
-          <MemberIcon name="right" size={18} />
+
+          <MemberIcon
+            name="right"
+            size={18}
+          />
+
         </span>
 
-        Retour aux profils
+        {fromRequests
+
+          ? "Retour aux demandes"
+
+          : "Retour aux profils"}
 
       </Link>
 
@@ -233,11 +270,13 @@ export default function MemberProfile() {
 
             </div>
 
+
             <div className="member-profile-identity">
 
               <h1>{member.pseudo}</h1>
 
               <p>
+
                 {member.age} ans
 
                 {" · "}
@@ -249,12 +288,22 @@ export default function MemberProfile() {
               </p>
 
               <span className="discover-civil-status">
+
                 {formatValue(member.statutCivil)}
+
               </span>
 
             </div>
 
           </header>
+
+
+          {/* DEMANDE D'ECHANGE */}
+
+          <ExchangeRequestPanel
+            key={member.id}
+            memberId={member.id}
+          />
 
 
           {/* INFORMATIONS GENERALES */}
@@ -335,7 +384,7 @@ export default function MemberProfile() {
           </ProfileSection>
 
 
-          {/* SITUATION MATRIMONIALE */}
+          {/* CRITERES MATRIMONIAUX */}
 
           <ProfileSection title="Critères matrimoniaux">
 

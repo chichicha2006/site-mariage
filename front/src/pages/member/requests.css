@@ -1,0 +1,531 @@
+
+/* PALETTE */
+
+.exchange-page,
+.exchange-panel {
+  --e-fig: #694557;
+  --e-plum: #7E4F71;
+  --e-pearl: #E8DDD1;
+  --e-butter: #F1CE77;
+  --e-stone: #D9D0C3;
+  --e-paper: #FAF6F1;
+  --e-text: #392632;
+  --e-muted: #806B75;
+}
+
+
+/* PAGE MES DEMANDES */
+
+.exchange-page {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+
+  max-width: 1500px;
+  margin: 0 auto;
+
+  color: var(--e-text);
+}
+
+.exchange-page-heading h1 {
+  color: var(--e-fig);
+
+  font-size: clamp(26px, 3vw, 36px);
+  font-weight: 750;
+
+  margin-bottom: 5px;
+}
+
+.exchange-page-heading p {
+  color: var(--e-muted);
+  font-size: 14px;
+}
+
+
+/* BARRE DES FILTRES */
+
+.exchange-toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px;
+
+  padding: 18px;
+
+  background: var(--e-paper);
+
+  border: 1px solid var(--e-stone);
+  border-radius: 14px;
+}
+
+.exchange-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.member-layout .exchange-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+
+  background: transparent;
+  color: var(--e-fig);
+
+  padding: 11px 20px;
+
+  border: 1px solid var(--e-stone);
+  border-radius: 8px;
+
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.member-layout .exchange-tab.active {
+  background: var(--e-fig);
+  border-color: var(--e-fig);
+
+  color: white;
+}
+
+.exchange-count {
+  min-width: 23px;
+  height: 23px;
+
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+
+  padding: 0 6px;
+
+  border-radius: 20px;
+
+  background: var(--e-butter);
+  color: var(--e-fig);
+
+  font-size: 11px;
+  font-weight: 750;
+}
+
+.exchange-filter {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.exchange-filter label {
+  color: var(--e-fig);
+
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.exchange-filter select {
+  min-height: 40px;
+
+  padding: 8px 12px;
+
+  border: 1px solid var(--e-stone);
+  border-radius: 8px;
+
+  color: var(--e-fig);
+  background: white;
+
+  font: inherit;
+  font-size: 13px;
+}
+
+
+/* BOUTONS */
+
+.member-layout .exchange-btn {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+
+  min-height: 42px;
+
+  padding: 10px 17px;
+
+  border: 1px solid transparent;
+  border-radius: 8px;
+
+  cursor: pointer;
+
+  font-size: 13px;
+  font-weight: 650;
+
+  text-align: center;
+  text-decoration: none;
+
+  transition: background 0.15s;
+}
+
+.member-layout .exchange-btn-primary {
+  background: var(--e-fig);
+  color: white;
+}
+
+.member-layout .exchange-btn-primary:hover {
+  background: var(--e-plum);
+}
+
+.member-layout .exchange-btn-secondary {
+  background: transparent;
+
+  color: var(--e-fig);
+  border-color: var(--e-stone);
+}
+
+.member-layout .exchange-btn-secondary:hover {
+  background: var(--e-pearl);
+}
+
+.member-layout .exchange-btn-danger {
+  background: #F6E2E5;
+  color: #A33345;
+  border-color: #F0D0D6;
+}
+
+.member-layout .exchange-btn-danger:hover {
+  background: #EFCED5;
+}
+
+.member-layout .exchange-btn:disabled,
+.member-layout .exchange-tab:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+
+/* STATUTS */
+
+.exchange-status {
+  display: inline-flex;
+  align-items: center;
+
+  width: fit-content;
+  white-space: nowrap;
+
+  padding: 5px 12px;
+
+  border-radius: 20px;
+
+  font-size: 12px;
+  font-weight: 650;
+}
+
+.exchange-status.pending {
+  background: #F1CE7766;
+  color: #76531A;
+}
+
+.exchange-status.accepted {
+  background: #DCEBDD;
+  color: #356348;
+}
+
+.exchange-status.rejected {
+  background: #F6E2E5;
+  color: #A33345;
+}
+
+.exchange-status.cancelled {
+  background: #E8E3DE;
+  color: #74676C;
+}
+
+
+/* LISTE DES DEMANDES */
+
+.exchange-list {
+  display: grid;
+
+  grid-template-columns:
+    repeat(auto-fill, minmax(330px, 1fr));
+
+  gap: 18px;
+}
+
+.exchange-card {
+  background: var(--e-paper);
+
+  border: 1px solid var(--e-stone);
+  border-radius: 14px;
+
+  padding: 20px;
+
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+
+  min-width: 0;
+
+  box-shadow: 0 3px 12px #69455708;
+}
+
+.exchange-card-header {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.exchange-avatar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 52px;
+  height: 52px;
+
+  flex-shrink: 0;
+
+  background: var(--e-butter);
+  color: var(--e-fig);
+
+  border-radius: 50%;
+
+  font-size: 22px;
+  font-weight: 750;
+}
+
+.exchange-card-identity {
+  flex: 1;
+  min-width: 120px;
+}
+
+.exchange-card-identity h3 {
+  color: var(--e-fig);
+  font-size: 17px;
+
+  margin-bottom: 3px;
+
+  overflow-wrap: anywhere;
+}
+
+.exchange-card-identity p {
+  font-size: 13px;
+  color: var(--e-muted);
+}
+
+.exchange-card-identity small {
+  display: block;
+
+  margin-top: 5px;
+
+  color: var(--e-muted);
+  font-size: 11px;
+}
+
+.exchange-card-date {
+  color: var(--e-muted);
+  font-size: 12px;
+}
+
+.exchange-retry {
+  padding: 10px 12px;
+
+  background: #F1CE7733;
+  color: var(--e-fig);
+
+  font-size: 12px;
+
+  border-radius: 8px;
+}
+
+.exchange-card-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+
+  padding-top: 14px;
+  margin-top: auto;
+
+  border-top: 1px solid var(--e-stone);
+}
+
+.exchange-card-actions .exchange-btn {
+  flex: 1;
+}
+
+
+/* PANNEAU DU PROFIL DETAILLE */
+
+.exchange-panel {
+  background: var(--e-paper);
+
+  border: 1px solid var(--e-stone);
+  border-radius: 14px;
+
+  padding: 20px;
+}
+
+.exchange-panel-main {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.exchange-panel-info {
+  flex: 1;
+  min-width: 200px;
+}
+
+.exchange-panel-heading {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+
+  color: var(--e-fig);
+
+  margin-bottom: 6px;
+}
+
+.exchange-panel-heading h2 {
+  margin: 0;
+  font-size: 18px;
+}
+
+.exchange-panel-info p {
+  color: var(--e-muted);
+  font-size: 13px;
+}
+
+.exchange-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+
+/* MESSAGES DE CONFIRMATION ET ERREURS */
+
+.exchange-feedback {
+  padding: 12px 15px;
+
+  border-radius: 8px;
+
+  font-size: 13px;
+}
+
+.exchange-panel .exchange-feedback {
+  margin-top: 14px;
+}
+
+.exchange-success {
+  background: #DCEBDD;
+  color: #356348;
+}
+
+.exchange-error {
+  background: #F6E2E5;
+  color: #A33345;
+}
+
+.exchange-error .exchange-btn {
+  margin-top: 10px;
+}
+
+
+/* AUCUN RESULTAT */
+
+.exchange-empty {
+  background: var(--e-paper);
+
+  border: 1px dashed var(--e-stone);
+  border-radius: 14px;
+
+  min-height: 220px;
+
+  padding: 30px 20px;
+
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 12px;
+
+  text-align: center;
+
+  color: var(--e-fig);
+}
+
+.exchange-empty h3 {
+  font-size: 18px;
+}
+
+.exchange-empty p {
+  color: var(--e-muted);
+  font-size: 14px;
+}
+
+
+/* PAGINATION */
+
+.exchange-pagination {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 14px;
+
+  font-size: 13px;
+  color: var(--e-fig);
+}
+
+
+/* MOBILE */
+
+@media (max-width: 760px) {
+
+  .exchange-toolbar {
+    padding: 14px;
+  }
+
+  .exchange-tabs {
+    width: 100%;
+  }
+
+  .member-layout .exchange-tab {
+    flex: 1;
+    justify-content: center;
+  }
+
+  .exchange-filter {
+    width: 100%;
+  }
+
+  .exchange-filter select {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .exchange-list {
+    grid-template-columns: 1fr;
+  }
+
+  .exchange-panel-info {
+    min-width: 0;
+  }
+
+  .exchange-actions {
+    width: 100%;
+  }
+
+  .exchange-actions .exchange-btn {
+    flex: 1;
+  }
+
+  .exchange-card {
+    padding: 16px;
+  }
+
+}

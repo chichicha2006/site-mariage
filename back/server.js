@@ -1,4 +1,3 @@
-
 import "dotenv/config";
 import "express-async-errors";
 
@@ -14,10 +13,7 @@ import ExchangeRequest from "./models/ExchangeRequest.js";
 import authRoutes from "./routes/auth.js";
 import adminRoutes from "./routes/admin.js";
 import memberRoutes from "./routes/members.js";
-
-import exchangeRequestRoutes
-  from "./routes/exchangeRequests.js";
-
+import exchangeRequestRoutes from "./routes/exchangeRequests.js";
 
 const app = express();
 
@@ -31,28 +27,18 @@ app.use(express.json());
 // ROUTES API
 
 app.use("/api/auth", authRoutes);
-
 app.use("/api/admin", adminRoutes);
-
 app.use("/api/members", memberRoutes);
-
-app.use(
-  "/api/exchange-requests",
-  exchangeRequestRoutes
-);
+app.use("/api/exchange-requests", exchangeRequestRoutes);
 
 
-// GESTION GLOBALE DES ERREURS
+// GESTION DES ERREURS
 
 app.use((err, req, res, next) => {
-
   if (err.code === 11000) {
-
     return res.status(409).json({
-      error:
-        "Une donnée identique existe déjà."
+      error: "Une donnée identique existe déjà."
     });
-
   }
 
   console.error(err);
@@ -60,20 +46,21 @@ app.use((err, req, res, next) => {
   return res.status(500).json({
     error: "Erreur serveur."
   });
-
 });
 
 
 // DEMARRAGE DU SERVEUR
 
 async function start() {
-
   await connectDB();
 
-
-  // CREATION DES INDEX DES DEMANDES
-
   await ExchangeRequest.createIndexes();
+
+  // SUPPRESSION DES ANCIENNES DEMANDES ANNULEES
+
+  await ExchangeRequest.deleteMany({
+    status: "cancelled"
+  });
 
 
   // CREATION AUTOMATIQUE DU COMPTE ADMIN
@@ -82,13 +69,9 @@ async function start() {
     role: "admin"
   });
 
-
   if (!adminExists) {
-
     await User.create({
-
       pseudo: process.env.ADMIN_PSEUDO,
-
       email: process.env.ADMIN_EMAIL,
 
       passwordHash: bcrypt.hashSync(
@@ -97,46 +80,29 @@ async function start() {
       ),
 
       nom: "Admin",
-
       prenom: "Admin",
-
       age: 99,
-
       role: "admin",
-
       status: "approved"
-
     });
 
     console.log(
       `Compte admin créé : ${process.env.ADMIN_EMAIL}`
     );
-
   }
-
 
   const PORT = process.env.PORT || 3000;
 
   app.listen(PORT, () =>
-
-    console.log(
-      `API sur http://localhost:${PORT}`
-    )
-
+    console.log(`API sur http://localhost:${PORT}`)
   );
-
 }
 
-
-// LANCEMENT
-
 start().catch(error => {
-
   console.error(
     "Erreur au démarrage du serveur :",
     error
   );
 
   process.exit(1);
-
 });

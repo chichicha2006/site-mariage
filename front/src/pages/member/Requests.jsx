@@ -1,18 +1,12 @@
-
-// affiche les dmd recu , envoyer, + leur statuts
 import { useEffect, useState } from "react";
-
-import {
-  Link,
-  useSearchParams
-} from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 
 import { api } from "../../api";
 
-import MemberIcon
-  from "../../components/member/MemberIcon";
+import MemberIcon from "../../components/member/MemberIcon";
 
 import {
+  CancellationPopup,
   RequestStatus,
   RequestActions,
   REQUEST_STATUSES,
@@ -30,27 +24,17 @@ function RequestCard({
   busy,
   from
 }) {
-
   const member = request.member;
 
   const initial =
-    member?.pseudo
-      ?.charAt(0)
-      .toUpperCase() || "?";
-
+    member?.pseudo?.charAt(0).toUpperCase() || "?";
 
   return (
-
     <article className="exchange-card">
-
-      {/* IDENTITE ET STATUT */}
 
       <div className="exchange-card-header">
 
-        <div
-          className="exchange-avatar"
-          aria-hidden="true"
-        >
+        <div className="exchange-avatar" aria-hidden="true">
           {initial}
         </div>
 
@@ -61,182 +45,118 @@ function RequestCard({
           </h3>
 
           {member && (
-
             <p>
-
               {member.age} ans
-
               {" · "}
-
               {[member.ville, member.pays]
                 .filter(Boolean)
                 .join(", ")}
-
             </p>
-
           )}
 
           <small>
-
             Demande du{" "}
-
-            {formatRequestDate(
-              request.requestedAt
-            )}
-
+            {formatRequestDate(request.requestedAt)}
           </small>
 
         </div>
 
-
-        <RequestStatus
-          status={request.status}
-        />
+        <RequestStatus status={request.status} />
 
       </div>
 
 
-      {/* DATE DE REPONSE */}
-
       {request.respondedAt && (
-
         <p className="exchange-card-date">
-
           Mise à jour le{" "}
-
-          {formatRequestDate(
-            request.respondedAt
-          )}
-
+          {formatRequestDate(request.respondedAt)}
         </p>
-
       )}
 
-
-      {/* DELAI APRES REFUS */}
 
       {request.status === "rejected" &&
-       !request.canSend &&
-       request.retryAt &&
-       member && (
-
-        <p className="exchange-retry">
-
-          Nouvelle demande possible le{" "}
-
-          {formatRequestDate(
-            request.retryAt
-          )}
-
-        </p>
-
+        !request.canSend &&
+        request.retryAt &&
+        member && (
+          <p className="exchange-retry">
+            Nouvelle demande possible le{" "}
+            {formatRequestDate(request.retryAt)}
+          </p>
       )}
 
-
-      {/* ACTIONS */}
 
       <div className="exchange-card-actions">
 
         {member && (
-
           <Link
-            to={
-              `/espace-membre/decouvrir/${member.id}`
-            }
+            to={`/espace-membre/decouvrir/${member.id}`}
             state={{ from }}
             className="exchange-btn exchange-btn-secondary"
           >
             Voir le profil
           </Link>
-
         )}
-
 
         <RequestActions
           request={request}
           busy={busy}
-          onAction={action =>
-            onAction(request.id, action)
-          }
+          onAction={action => onAction(request.id, action)}
         />
 
       </div>
 
     </article>
-
   );
-
 }
 
 
 // PAGE MES DEMANDES
 
 export default function Requests() {
-
   const [params, setParams] = useSearchParams();
-
 
   const direction =
     params.get("direction") === "sent"
-
       ? "sent"
-
       : "received";
 
-
-  const requestedStatus =
-    params.get("status") || "";
-
+  const requestedStatus = params.get("status") || "";
 
   const status =
-    Object.hasOwn(
-      REQUEST_STATUSES,
-      requestedStatus
-    )
-
+    Object.hasOwn(REQUEST_STATUSES, requestedStatus)
       ? requestedStatus
-
       : "";
 
-
-  const requestedPage =
-    Number(params.get("page") || 1);
-
+  const requestedPage = Number(params.get("page") || 1);
 
   const page =
     Number.isSafeInteger(requestedPage) &&
     requestedPage >= 1 &&
     requestedPage <= 100000
-
       ? requestedPage
-
       : 1;
 
-
   const [data, setData] = useState(null);
-
   const [loading, setLoading] = useState(true);
-
   const [busy, setBusy] = useState(null);
 
   const [error, setError] = useState("");
-
-  const [actionError, setActionError] =
-    useState("");
-
+  const [actionError, setActionError] = useState("");
   const [message, setMessage] = useState("");
+
+  const [showCancellation, setShowCancellation] =
+    useState(false);
 
   const [revision, setRevision] = useState(0);
 
 
-  // MODIFIER LES PARAMETRES DE RECHERCHE
+  // PARAMETRES DE RECHERCHE
 
   function updateParams(
     nextDirection,
     nextStatus,
     nextPage = 1
   ) {
-
     const next = new URLSearchParams();
 
     next.set("direction", nextDirection);
@@ -248,33 +168,36 @@ export default function Requests() {
     next.set("page", String(nextPage));
 
     setParams(next);
-
   }
 
 
   // CHARGEMENT DES DEMANDES
 
   useEffect(() => {
+    if (busy) return;
 
     let cancelled = false;
+    let inFlight = false;
 
-    async function loadRequests() {
+    async function loadRequests(silent = false) {
+      if (inFlight) return;
 
-      setLoading(true);
-      setError("");
+      inFlight = true;
+
+      if (!silent) {
+        setLoading(true);
+        setError("");
+      }
 
       try {
-
         const query = new URLSearchParams({
           direction,
           page: String(page)
         });
 
-
         if (status) {
           query.set("status", status);
         }
-
 
         const result = await api(
           `/exchange-requests?${query}`
@@ -282,57 +205,51 @@ export default function Requests() {
 
         if (!cancelled) {
           setData(result);
+          setError("");
         }
 
       } catch (err) {
-
-        if (!cancelled) {
+        if (!cancelled && !silent) {
           setError(err.message);
         }
 
       } finally {
+        inFlight = false;
 
         if (!cancelled) {
           setLoading(false);
         }
-
       }
-
     }
 
     loadRequests();
 
-    return () => {
-      cancelled = true;
-    };
+    // ACTUALISATION SILENCIEUSE TOUTES LES 5 SECONDES
 
-  }, [direction, status, page, revision]);
+    const refresh = () => loadRequests(true);
 
-
-  // ACTUALISER AU RETOUR SUR LA FENETRE
-
-  useEffect(() => {
-
-    const refresh = () => {
-      setRevision(value => value + 1);
-    };
+    const interval = window.setInterval(() => {
+      if (document.visibilityState === "visible") {
+        refresh();
+      }
+    }, 5000);
 
     window.addEventListener("focus", refresh);
 
     return () => {
-      window.removeEventListener(
-        "focus",
-        refresh
-      );
+      cancelled = true;
+
+      window.clearInterval(interval);
+
+      window.removeEventListener("focus", refresh);
     };
 
-  }, []);
+  }, [direction, status, page, revision, busy]);
 
 
-  // MODIFIER UNE DEMANDE
+  // ACTION SUR UNE DEMANDE
 
   async function handleAction(id, action) {
-
     if (busy) return;
 
     setBusy(id);
@@ -340,7 +257,6 @@ export default function Requests() {
     setActionError("");
 
     try {
-
       const result = await api(
         `/exchange-requests/${id}`,
 
@@ -350,31 +266,57 @@ export default function Requests() {
         }
       );
 
-      setMessage(result.message);
+      if (action === "cancel") {
 
-      if (status && page > 1) {
+        // RETIRER IMMEDIATEMENT LA DEMANDE
 
+        setData(previous => previous && ({
+          ...previous,
+
+          requests: previous.requests.filter(
+            item => item.id !== id
+          ),
+
+          total: Math.max(0, previous.total - 1),
+
+          totalPages: Math.ceil(
+            Math.max(0, previous.total - 1) /
+            previous.pageSize
+          ),
+
+          counts: {
+            ...previous.counts,
+
+            pendingSent: Math.max(
+              0,
+              previous.counts.pendingSent - 1
+            )
+          }
+        }));
+
+        // AFFICHER LA POPUP
+
+        setShowCancellation(true);
+
+      } else {
+        setMessage(result.message);
+      }
+
+      if ((status || action === "cancel") && page > 1) {
         updateParams(direction, status, 1);
-
       }
 
     } catch (err) {
-
       setActionError(err.message);
 
     } finally {
-
       setBusy(null);
-
       setRevision(value => value + 1);
-
     }
-
   }
 
 
   const requests = data?.requests || [];
-
   const counts = data?.counts;
 
   const query = params.toString();
@@ -385,10 +327,7 @@ export default function Requests() {
 
 
   return (
-
     <section className="exchange-page">
-
-      {/* TITRE */}
 
       <header className="exchange-page-heading">
 
@@ -401,7 +340,7 @@ export default function Requests() {
       </header>
 
 
-      {/* ONGLETS ET FILTRE */}
+      {/* ONGLETS ET FILTRES */}
 
       <div className="exchange-toolbar">
 
@@ -409,61 +348,38 @@ export default function Requests() {
 
           <button
             type="button"
-            aria-pressed={
-              direction === "received"
-            }
-            className={
-              `exchange-tab ${
-                direction === "received"
-                  ? "active"
-                  : ""
-              }`
-            }
+            aria-pressed={direction === "received"}
+            className={`exchange-tab ${
+              direction === "received" ? "active" : ""
+            }`}
             disabled={Boolean(busy)}
-            onClick={() =>
-              updateParams("received", "")
-            }
+            onClick={() => updateParams("received", "")}
           >
-
             Reçues
 
             {counts && (
-
               <span className="exchange-count">
                 {counts.pendingReceived}
               </span>
-
             )}
 
           </button>
 
-
           <button
             type="button"
-            aria-pressed={
-              direction === "sent"
-            }
-            className={
-              `exchange-tab ${
-                direction === "sent"
-                  ? "active"
-                  : ""
-              }`
-            }
+            aria-pressed={direction === "sent"}
+            className={`exchange-tab ${
+              direction === "sent" ? "active" : ""
+            }`}
             disabled={Boolean(busy)}
-            onClick={() =>
-              updateParams("sent", "")
-            }
+            onClick={() => updateParams("sent", "")}
           >
-
             Envoyées
 
             {counts && (
-
               <span className="exchange-count">
                 {counts.pendingSent}
               </span>
-
             )}
 
           </button>
@@ -482,31 +398,20 @@ export default function Requests() {
             value={status}
             disabled={Boolean(busy)}
             onChange={event =>
-
-              updateParams(
-                direction,
-                event.target.value
-              )
-
+              updateParams(direction, event.target.value)
             }
           >
-
             <option value="">
               Tous les statuts
             </option>
 
-            {Object.entries(
-              REQUEST_STATUSES
-            ).map(([key, label]) => (
-
-              <option
-                key={key}
-                value={key}
-              >
-                {label}
-              </option>
-
-            ))}
+            {Object.entries(REQUEST_STATUSES).map(
+              ([key, label]) => (
+                <option key={key} value={key}>
+                  {label}
+                </option>
+              )
+            )}
 
           </select>
 
@@ -518,47 +423,36 @@ export default function Requests() {
       {/* MESSAGES */}
 
       {message && (
-
         <p
           className="exchange-feedback exchange-success"
           role="status"
         >
           {message}
         </p>
-
       )}
 
-
       {actionError && (
-
         <p
           className="exchange-feedback exchange-error"
           role="alert"
         >
           {actionError}
         </p>
-
       )}
 
 
       {/* CHARGEMENT */}
 
       {loading && (
-
-        <div
-          className="exchange-empty"
-          role="status"
-        >
+        <div className="exchange-empty" role="status">
           Chargement des demandes...
         </div>
-
       )}
 
 
       {/* ERREUR */}
 
       {!loading && error && (
-
         <div className="exchange-empty">
 
           <MemberIcon name="help" size={40} />
@@ -578,16 +472,12 @@ export default function Requests() {
           </button>
 
         </div>
-
       )}
 
 
       {/* AUCUNE DEMANDE */}
 
-      {!loading &&
-       !error &&
-       requests.length === 0 && (
-
+      {!loading && !error && requests.length === 0 && (
         <div className="exchange-empty">
 
           <MemberIcon name="mail" size={44} />
@@ -595,17 +485,11 @@ export default function Requests() {
           <h3>Aucune demande</h3>
 
           <p>
-
             {status
-
               ? "Aucune demande ne correspond à ce statut."
-
               : direction === "received"
-
                 ? "Vous n'avez reçu aucune demande."
-
                 : "Vous n'avez envoyé aucune demande."}
-
           </p>
 
           <Link
@@ -616,20 +500,15 @@ export default function Requests() {
           </Link>
 
         </div>
-
       )}
 
 
       {/* LISTE DES DEMANDES */}
 
-      {!loading &&
-       !error &&
-       requests.length > 0 && (
-
+      {!loading && !error && requests.length > 0 && (
         <div className="exchange-list">
 
           {requests.map(request => (
-
             <RequestCard
               key={request.id}
               request={request}
@@ -637,66 +516,60 @@ export default function Requests() {
               busy={Boolean(busy)}
               from={currentPath}
             />
-
           ))}
 
         </div>
-
       )}
 
 
       {/* PAGINATION */}
 
       {!loading &&
-       !error &&
-       data &&
-       (data.totalPages > 1 || page > 1) && (
+        !error &&
+        data &&
+        (data.totalPages > 1 || page > 1) && (
 
-        <nav
-          className="exchange-pagination"
-          aria-label="Pagination des demandes"
-        >
-
-          <button
-            type="button"
-            className="exchange-btn exchange-btn-secondary"
-            disabled={page <= 1}
-            onClick={() =>
-              updateParams(
-                direction,
-                status,
-                page - 1
-              )
-            }
+          <nav
+            className="exchange-pagination"
+            aria-label="Pagination des demandes"
           >
-            Précédent
-          </button>
 
-          <span>
-            Page {page}
-          </span>
+            <button
+              type="button"
+              className="exchange-btn exchange-btn-secondary"
+              disabled={page <= 1}
+              onClick={() =>
+                updateParams(direction, status, page - 1)
+              }
+            >
+              Précédent
+            </button>
 
-          <button
-            type="button"
-            className="exchange-btn exchange-btn-primary"
-            disabled={page >= data.totalPages}
-            onClick={() =>
-              updateParams(
-                direction,
-                status,
-                page + 1
-              )
-            }
-          >
-            Suivant
-          </button>
+            <span>Page {page}</span>
 
-        </nav>
+            <button
+              type="button"
+              className="exchange-btn exchange-btn-primary"
+              disabled={page >= data.totalPages}
+              onClick={() =>
+                updateParams(direction, status, page + 1)
+              }
+            >
+              Suivant
+            </button>
 
+          </nav>
+      )}
+
+
+      {/* POPUP DE CONFIRMATION */}
+
+      {showCancellation && (
+        <CancellationPopup
+          onClose={() => setShowCancellation(false)}
+        />
       )}
 
     </section>
-
   );
-
 }

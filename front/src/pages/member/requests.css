@@ -1,4 +1,3 @@
-
 /* PALETTE */
 
 .exchange-page,
@@ -20,19 +19,15 @@
   display: flex;
   flex-direction: column;
   gap: 22px;
-
   max-width: 1500px;
   margin: 0 auto;
-
   color: var(--e-text);
 }
 
 .exchange-page-heading h1 {
   color: var(--e-fig);
-
   font-size: clamp(26px, 3vw, 36px);
   font-weight: 750;
-
   margin-bottom: 5px;
 }
 
@@ -50,11 +45,8 @@
   align-items: center;
   flex-wrap: wrap;
   gap: 16px;
-
   padding: 18px;
-
   background: var(--e-paper);
-
   border: 1px solid var(--e-stone);
   border-radius: 14px;
 }
@@ -69,15 +61,11 @@
   display: inline-flex;
   align-items: center;
   gap: 10px;
-
   background: transparent;
   color: var(--e-fig);
-
   padding: 11px 20px;
-
   border: 1px solid var(--e-stone);
   border-radius: 8px;
-
   font-size: 14px;
   font-weight: 600;
 }
@@ -85,25 +73,19 @@
 .member-layout .exchange-tab.active {
   background: var(--e-fig);
   border-color: var(--e-fig);
-
   color: white;
 }
 
 .exchange-count {
   min-width: 23px;
   height: 23px;
-
   display: inline-flex;
   justify-content: center;
   align-items: center;
-
   padding: 0 6px;
-
   border-radius: 20px;
-
   background: var(--e-butter);
   color: var(--e-fig);
-
   font-size: 11px;
   font-weight: 750;
 }
@@ -116,22 +98,17 @@
 
 .exchange-filter label {
   color: var(--e-fig);
-
   font-size: 13px;
   font-weight: 600;
 }
 
 .exchange-filter select {
   min-height: 40px;
-
   padding: 8px 12px;
-
   border: 1px solid var(--e-stone);
   border-radius: 8px;
-
   color: var(--e-fig);
   background: white;
-
   font: inherit;
   font-size: 13px;
 }
@@ -144,22 +121,15 @@
   justify-content: center;
   align-items: center;
   gap: 8px;
-
   min-height: 42px;
-
   padding: 10px 17px;
-
   border: 1px solid transparent;
   border-radius: 8px;
-
   cursor: pointer;
-
   font-size: 13px;
   font-weight: 650;
-
   text-align: center;
   text-decoration: none;
-
   transition: background 0.15s;
 }
 
@@ -174,7 +144,6 @@
 
 .member-layout .exchange-btn-secondary {
   background: transparent;
-
   color: var(--e-fig);
   border-color: var(--e-stone);
 }
@@ -205,14 +174,10 @@
 .exchange-status {
   display: inline-flex;
   align-items: center;
-
   width: fit-content;
   white-space: nowrap;
-
   padding: 5px 12px;
-
   border-radius: 20px;
-
   font-size: 12px;
   font-weight: 650;
 }
@@ -232,37 +197,25 @@
   color: #A33345;
 }
 
-.exchange-status.cancelled {
-  background: #E8E3DE;
-  color: #74676C;
-}
-
 
 /* LISTE DES DEMANDES */
 
 .exchange-list {
   display: grid;
-
   grid-template-columns:
     repeat(auto-fill, minmax(330px, 1fr));
-
   gap: 18px;
 }
 
 .exchange-card {
   background: var(--e-paper);
-
   border: 1px solid var(--e-stone);
   border-radius: 14px;
-
   padding: 20px;
-
   display: flex;
   flex-direction: column;
   gap: 12px;
-
   min-width: 0;
-
   box-shadow: 0 3px 12px #69455708;
 }
 
@@ -277,17 +230,12 @@
   display: flex;
   align-items: center;
   justify-content: center;
-
   width: 52px;
   height: 52px;
-
   flex-shrink: 0;
-
   background: var(--e-butter);
   color: var(--e-fig);
-
   border-radius: 50%;
-
   font-size: 22px;
   font-weight: 750;
 }
@@ -300,9 +248,7 @@
 .exchange-card-identity h3 {
   color: var(--e-fig);
   font-size: 17px;
-
   margin-bottom: 3px;
-
   overflow-wrap: anywhere;
 }
 
@@ -313,9 +259,7 @@
 
 .exchange-card-identity small {
   display: block;
-
   margin-top: 5px;
-
   color: var(--e-muted);
   font-size: 11px;
 }
@@ -327,12 +271,9 @@
 
 .exchange-retry {
   padding: 10px 12px;
-
   background: #F1CE7733;
   color: var(--e-fig);
-
   font-size: 12px;
-
   border-radius: 8px;
 }
 
@@ -341,10 +282,8 @@
   align-items: center;
   flex-wrap: wrap;
   gap: 8px;
-
   padding-top: 14px;
   margin-top: auto;
-
   border-top: 1px solid var(--e-stone);
 }
 
@@ -357,10 +296,8 @@
 
 .exchange-panel {
   background: var(--e-paper);
-
   border: 1px solid var(--e-stone);
   border-radius: 14px;
-
   padding: 20px;
 }
 
@@ -368,7 +305,6 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-
   flex-wrap: wrap;
   gap: 16px;
 }
@@ -383,9 +319,7 @@
   align-items: center;
   flex-wrap: wrap;
   gap: 10px;
-
   color: var(--e-fig);
-
   margin-bottom: 6px;
 }
 
@@ -406,13 +340,11 @@
 }
 
 
-/* MESSAGES DE CONFIRMATION ET ERREURS */
+/* MESSAGES */
 
 .exchange-feedback {
   padding: 12px 15px;
-
   border-radius: 8px;
-
   font-size: 13px;
 }
 
@@ -435,26 +367,87 @@
 }
 
 
+/* POPUP D'ANNULATION */
+
+.exchange-cancellation-popup {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  width: min(360px, calc(100vw - 32px));
+  max-width: none;
+  padding: 38px 26px 26px;
+  border: 1px solid var(--e-stone);
+  border-radius: 16px;
+  background: #ffffff;
+  color: var(--e-fig);
+  text-align: center;
+  box-shadow: 0 16px 55px #39263240;
+}
+
+
+/* FOND FLOU DU SITE */
+
+.exchange-cancellation-popup::backdrop {
+  background: #39263238;
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+
+
+/* TITRE DE LA POPUP */
+
+.exchange-cancellation-popup h2 {
+  margin: 0 0 24px;
+  font-size: 22px;
+  font-weight: 750;
+}
+
+
+/* CROIX DE FERMETURE */
+
+.member-layout .exchange-popup-close {
+  position: absolute;
+  top: 8px;
+  right: 10px;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  background: transparent;
+  color: var(--e-fig);
+  border: 0;
+  border-radius: 50%;
+  font-size: 27px;
+  cursor: pointer;
+}
+
+.member-layout .exchange-popup-close:hover {
+  background: var(--e-paper);
+}
+
+
+/* BOUTON OK */
+
+.member-layout .exchange-popup-ok {
+  min-width: 110px;
+}
+
+
 /* AUCUN RESULTAT */
 
 .exchange-empty {
   background: var(--e-paper);
-
   border: 1px dashed var(--e-stone);
   border-radius: 14px;
-
   min-height: 220px;
-
   padding: 30px 20px;
-
   display: flex;
   flex-direction: column;
   justify-content: center;
   align-items: center;
   gap: 12px;
-
   text-align: center;
-
   color: var(--e-fig);
 }
 
@@ -476,13 +469,12 @@
   justify-content: center;
   flex-wrap: wrap;
   gap: 14px;
-
   font-size: 13px;
   color: var(--e-fig);
 }
 
 
-/* MOBILE */
+/* VERSION MOBILE */
 
 @media (max-width: 760px) {
 
@@ -527,5 +519,26 @@
   .exchange-card {
     padding: 16px;
   }
+}
+/* MESSAGE DE CONFIRMATION */
 
+.exchange-popup-message {
+  color: var(--e-muted);
+  font-size: 14px;
+  line-height: 1.6;
+  margin: 0 0 24px;
+}
+
+
+/* BOUTONS DE LA POPUP */
+
+.exchange-popup-actions {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 12px;
+}
+
+.exchange-popup-actions .exchange-btn {
+  min-width: 110px;
 }

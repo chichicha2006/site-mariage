@@ -31,6 +31,7 @@ import MemberProfile
   from "./pages/member/MemberProfile";
 
 import Requests from "./pages/member/Requests";
+import Exchanges from "./pages/member/Exchanges";
 
 
 // STRUCTURE DU SITE PUBLIC
@@ -174,6 +175,12 @@ export default function App() {
           element={<Requests />}
         />
 
+        {/* MES ECHANGES */}
+
+        <Route
+          path="echanges"
+          element={<Exchanges />}
+        />
 
         {/* AUTRES RUBRIQUES */}
 
@@ -185,7 +192,8 @@ export default function App() {
               "/espace-membre",
               "/espace-membre/profil",
               "/espace-membre/decouvrir",
-              "/espace-membre/demandes"
+              "/espace-membre/demandes",
+              "/espace-membre/echanges"
 
             ].includes(page.path)
 

@@ -43,6 +43,10 @@ const exchangeRequestSchema = new mongoose.Schema(
     respondedAt: {
       type: Date,
       default: null
+    },
+    firstMessageAt: {
+        type: Date,
+        default: null
     }
   },
 

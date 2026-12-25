@@ -10,6 +10,7 @@ const router = Router();
 
 const REFUSAL_DELAY = 7 * 24 * 60 * 60 * 1000;
 const PAGE_SIZE = 24;
+const EXCHANGE_DURATION = 15 * 24 * 60 * 60 * 1000;
 
 
 // CALCUL DE L'AGE
@@ -469,6 +470,91 @@ router.get("/", async (req, res) => {
       pendingSent
     }
   });
+});
+
+// RECUPERER LES CONVERSATIONS
+
+router.get("/conversations", async (req, res) => {
+  const requests = await ExchangeRequest.find({
+    status: "accepted",
+
+    $or: [
+      { sender: req.user._id },
+      { recipient: req.user._id }
+    ]
+  })
+    .sort({ respondedAt: -1 })
+    .lean();
+
+  const memberIds = requests.map(request =>
+    String(request.sender) === String(req.user._id)
+      ? request.recipient
+      : request.sender
+  );
+
+  const members = await User.find({
+    _id: { $in: memberIds }
+  })
+    .select(MEMBER_FIELDS)
+    .lean();
+
+  const memberMap = new Map(
+    members.map(member => [
+      String(member._id),
+      member
+    ])
+  );
+
+  const now = Date.now();
+
+  const conversations = requests.flatMap(request => {
+    const otherId =
+      String(request.sender) === String(req.user._id)
+        ? request.recipient
+        : request.sender;
+
+    const member = memberMap.get(String(otherId));
+
+    if (!canInteract(req.user, member)) {
+      return [];
+    }
+
+    const firstMessageAt =
+      request.firstMessageAt || null;
+
+    const expiresAt = firstMessageAt
+      ? new Date(
+          new Date(firstMessageAt).getTime() +
+          EXCHANGE_DURATION
+        )
+      : null;
+
+    const isClosed =
+      expiresAt !== null &&
+      now >= expiresAt.getTime();
+
+    const remainingDays = expiresAt
+      ? Math.max(
+          0,
+          Math.ceil(
+            (expiresAt.getTime() - now) /
+            (24 * 60 * 60 * 1000)
+          )
+        )
+      : null;
+
+    return [{
+      id: String(request.attemptId),
+      member: formatMember(member),
+      acceptedAt: request.respondedAt,
+      firstMessageAt,
+      expiresAt,
+      remainingDays,
+      isClosed
+    }];
+  });
+
+  return res.json({ conversations });
 });
 
 

@@ -1,7 +1,7 @@
 
 import { Router } from "express";
 import mongoose from "mongoose";
-
+import ExchangeRequest from "../models/ExchangeRequest.js";
 import User from "../models/User.js";
 import { requireAuth } from "../middleware/auth.js";
 
@@ -428,12 +428,48 @@ router.get("/", async (req, res) => {
   ]);
 
 
+    // DEMANDES DEJA REFUSEES PAR LE MEMBRE CONNECTE
+
+  const rejectedRequests = await ExchangeRequest.find({
+
+    recipient: req.user._id,
+
+    status: "rejected",
+
+    sender: {
+      $in: members.map(member => member._id)
+    }
+
+  })
+    .select("sender")
+    .lean();
+
+  const rejectedMemberIds = new Set(
+
+    rejectedRequests.map(request =>
+      String(request.sender)
+    )
+
+  );
+
+
   return res.json({
-    members: members.map(formatCard),
+
+    members: members.map(member => ({
+
+      ...formatCard(member),
+
+      rejectedByMe: rejectedMemberIds.has(
+        String(member._id)
+      )
+
+    })),
+
     total,
     page,
     pageSize: PAGE_SIZE,
     totalPages: Math.ceil(total / PAGE_SIZE)
+
   });
 
 });

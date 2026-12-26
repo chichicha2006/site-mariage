@@ -355,6 +355,24 @@ router.get("/with/:memberId", async (req, res) => {
   });
 });
 
+// COMPTEUR DES DEMANDES RECUES EN ATTENTE
+
+router.get("/pending-count", async (req, res) => {
+
+  const pendingReceived =
+    await ExchangeRequest.countDocuments({
+
+      recipient: req.user._id,
+
+      status: "pending"
+
+    });
+
+  return res.json({
+    pendingReceived
+  });
+
+});
 
 // RECUPERER LES DEMANDES RECUES OU ENVOYEES
 
@@ -567,6 +585,9 @@ router.get("/conversations", async (req, res) => {
         firstMessageAt: { $first: "$sentAt" },
         lastMessage: { $last: "$content" },
         lastMessageAt: { $last: "$sentAt" },
+        lastMessageSender: { $last: "$sender" },
+
+        lastMessageReadAt: { $last: "$readAt" },
 
         unreadCount: {
           $sum: {
@@ -627,6 +648,14 @@ router.get("/conversations", async (req, res) => {
       lastMessage: summary?.lastMessage || null,
 
       lastMessageAt: summary?.lastMessageAt || null,
+      lastMessageMine: Boolean(
+        summary &&
+        String(summary.lastMessageSender) ===
+        String(req.user._id)
+      ),
+
+    lastMessageReadAt:
+      summary?.lastMessageReadAt || null,
 
       unreadCount: summary?.unreadCount || 0,
 

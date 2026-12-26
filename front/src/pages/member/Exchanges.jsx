@@ -19,6 +19,63 @@ function formatTime(date) {
 
 }
 
+// STATUT DU DERNIER MESSAGE
+
+function getLastMessageStatus(conversation) {
+
+  if (
+    conversation.isClosed ||
+    !conversation.lastMessageMine ||
+    !conversation.lastMessageAt
+  ) {
+    return null;
+  }
+
+  // MESSAGE DEJA LU
+
+  if (conversation.lastMessageReadAt) {
+    return "Lu";
+  }
+
+  // CALCUL DU TEMPS ECOULE
+
+  const elapsed = Math.max(
+    0,
+
+    Date.now() -
+    new Date(conversation.lastMessageAt).getTime()
+  );
+
+  const minutes = Math.floor(
+    elapsed / 60000
+  );
+
+  if (minutes === 0) {
+    return "Envoyé à l'instant";
+  }
+
+  if (minutes < 60) {
+    return `Envoyé il y a ${minutes}min`;
+  }
+
+  const hours = Math.floor(minutes / 60);
+
+  if (hours < 24) {
+    return `Envoyé il y a ${hours}h`;
+  }
+
+  const days = Math.floor(hours / 24);
+
+  if (days < 7) {
+    return `Envoyé il y a ${days}j`;
+  }
+
+  const weeks = Math.floor(days / 7);
+
+  return `Envoyé il y a ${weeks} semaine${weeks > 1 ? "s" : ""}`;
+
+}
+
 
 // COMPTEUR DES 15 JOURS
 
@@ -681,30 +738,54 @@ export default function Exchanges() {
 
                 {/* PSEUDO ET DERNIER MESSAGE */}
 
-                <div className="chat-contact-info">
-
+                <div className="chat-contact-info">                                    
                   <strong>
                     {conversation.member.pseudo}
                   </strong>
 
-                  <small
-                    className={
-                      conversation.unreadCount > 0
+                  <div className="chat-preview-row">
+                    <small
+                      className={`chat-last-message ${
+                        conversation.unreadCount > 0
+                          ? "chat-unread-preview"
+                          : ""
+                      }`}
+                    >
 
-                        ? "chat-unread-preview"
+                      {conversation.isClosed
+                        ? "Discussion terminée"
+                        : conversation.lastMessage ||
+                          "Aucun message"}
 
-                        : ""
-                    }
-                  >
+                    </small>
 
-                    {conversation.isClosed
 
-                      ? "Discussion terminée"
+                    {/* STATUT DU DERNIER MESSAGE ENVOYE */}
+                    {getLastMessageStatus(conversation) && (
+                      <span className="chat-preview-status">
+                        {getLastMessageStatus(conversation)}
+                        {conversation.lastMessageReadAt && (
 
-                      : conversation.lastMessage ||
-                        "Aucun message"}
+                          <svg
+                            width="12"
+                            height="12"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            strokeWidth="2"
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            aria-hidden="true"
+                          >
+                            <path d="m3 12 4 4L17 6" />
+                            <path d="m11 16 10-10" />
 
-                  </small>
+                          </svg>
+
+                        )}
+                      </span>
+                    )}
+                  </div>
 
                 </div>
 

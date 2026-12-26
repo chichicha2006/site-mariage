@@ -552,3 +552,24 @@
     grid-row: 3;
   }
 }
+
+/* NOTIFICATION DES DEMANDES RECUES */
+
+.member-nav-link {
+  position: relative;
+}
+
+.member-request-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #e04444;
+  margin-left: auto;
+  flex-shrink: 0;
+}
+
+.is-collapsed .member-request-dot {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+}

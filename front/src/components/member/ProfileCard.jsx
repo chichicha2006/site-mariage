@@ -55,6 +55,14 @@ export default function ProfileCard({
           {member.statutCivil || "Non renseigné"}
         </span>
 
+        {/* DEMANDE DEJA REFUSEE */}
+        {member.rejectedByMe && (
+
+          <p className="discover-rejected-note">
+            Vous avez déjà refusé sa demande.
+          </p>
+
+        )}
 
         {/* VOIR LE PROFIL */}
 

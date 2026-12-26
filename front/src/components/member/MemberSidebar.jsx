@@ -1,6 +1,7 @@
 import { Link, NavLink } from "react-router-dom";
 import MemberIcon from "./MemberIcon";
-
+import { useEffect, useState } from "react";
+import { api } from "../../api";  
 import {
   memberGroups,
   memberInitials
@@ -12,6 +13,70 @@ export default function MemberSidebar({
   onNavigate,
   onLogout
 }) {
+    // NOTIFICATION DES DEMANDES RECUES
+
+  const [pendingReceived, setPendingReceived] =
+    useState(0);
+
+  const userId = user?.id || user?._id;
+
+  useEffect(() => {
+
+    let cancelled = false;
+    let inFlight = false;
+
+    setPendingReceived(0);
+
+    async function loadPendingCount() {
+
+      if (inFlight) return;
+
+      inFlight = true;
+
+      try {
+
+        const result = await api(
+          "/exchange-requests/pending-count"
+        );
+
+        if (!cancelled) {
+          setPendingReceived(result.pendingReceived);
+        }
+
+      } catch {
+        // Nouvelle tentative à la prochaine actualisation
+      } finally {
+        inFlight = false;
+      }
+
+    }
+
+    loadPendingCount();
+
+    const interval = window.setInterval(() => {
+
+      if (document.visibilityState === "visible") {
+        loadPendingCount();
+      }
+
+    }, 5000);
+
+    window.addEventListener("focus", loadPendingCount);
+
+    return () => {
+
+      cancelled = true;
+
+      window.clearInterval(interval);
+
+      window.removeEventListener(
+        "focus",
+        loadPendingCount
+      );
+
+    };
+
+  }, [userId]);
   return (
     <aside
       id="member-sidebar"
@@ -66,6 +131,17 @@ export default function MemberSidebar({
                 <span className="member-hide">
                   {item.label}
                 </span>
+                  {item.path === "/espace-membre/demandes" &&
+                    pendingReceived > 0 && (
+
+                    <span
+                      className="member-request-dot"
+                      role="img"
+                      aria-label={`${pendingReceived} demandes reçues en attente`}
+                      title={`${pendingReceived} demandes reçues en attente`}
+                    />
+
+                  )}
               </NavLink>
             ))}
           </section>

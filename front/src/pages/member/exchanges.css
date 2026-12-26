@@ -1,0 +1,284 @@
+/* STRUCTURE DE LA MESSAGERIE */
+
+.chat-layout {
+  display: grid;
+  grid-template-columns: minmax(220px, 30%) minmax(0, 1fr);
+  gap: 18px;
+}
+
+.chat-sidebar,
+.chat-conversation {
+  height: 560px;
+  min-width: 0;
+}
+
+
+/* LISTE DES CONVERSATIONS */
+
+.chat-sidebar {
+  overflow-y: auto;
+  gap: 8px;
+}
+
+.member-layout .chat-contact {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  width: 100%;
+  border: none;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--e-fig);
+  text-align: left;
+}
+
+.member-layout .chat-contact:hover {
+  background: var(--e-pearl);
+}
+
+.member-layout .chat-contact.active {
+  background: var(--e-fig);
+  color: white;
+}
+
+.chat-contact .exchange-avatar {
+  width: 42px;
+  height: 42px;
+  font-size: 17px;
+}
+
+.chat-contact-info {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.chat-contact-info strong,
+.chat-contact-info small {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.chat-contact-info small {
+  font-size: 12px;
+  opacity: 0.8;
+}
+
+
+/* CONVERSATION */
+
+.chat-conversation {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  overflow: hidden;
+}
+
+.chat-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding-bottom: 15px;
+  border-bottom: 1px solid var(--e-stone);
+}
+
+
+/* COMPTEUR DISCRET */
+
+.chat-countdown {
+  text-align: center;
+  font-size: 11px;
+  color: var(--e-muted);
+  font-weight: 400;
+  margin: 3px 0;
+}
+
+
+/* ZONE DES MESSAGES */
+
+.chat-messages {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 8px 4px;
+}
+
+.chat-empty {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  color: var(--e-fig);
+}
+
+
+/* BULLES DES MESSAGES */
+
+.chat-message-row {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+}
+
+.chat-message-row.mine {
+  align-items: flex-end;
+}
+
+.chat-bubble {
+  max-width: 75%;
+  padding: 12px 15px;
+  border-radius: 12px 12px 12px 3px;
+  background: #e8ddd1;
+  color: var(--e-text);
+  font-size: 14px;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.chat-message-row.mine .chat-bubble {
+  background: var(--e-fig);
+  color: white;
+  border-radius: 12px 12px 3px 12px;
+}
+
+.chat-message-time {
+  font-size: 10px;
+  color: var(--e-muted);
+}
+
+
+/* CHAMP DE SAISIE */
+
+.chat-composer {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-top: 12px;
+  border-top: 1px solid var(--e-stone);
+}
+
+.chat-composer input {
+  flex: 1;
+  min-width: 0;
+  min-height: 44px;
+  padding: 12px 15px;
+  border: 1px solid var(--e-stone);
+  background: white;
+  color: var(--e-text);
+  border-radius: 10px;
+  font: inherit;
+  font-size: 14px;
+}
+
+.chat-composer input:focus {
+  outline: 1px solid var(--e-fig);
+}
+
+.member-layout .chat-send {
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  border: none;
+  border-radius: 10px;
+  background: var(--e-fig);
+  color: white;
+}
+
+.member-layout .chat-send:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+
+/* DISCUSSION TERMINEE */
+
+.chat-closed {
+  padding: 12px;
+  border-radius: 8px;
+  color: var(--e-muted);
+  background: var(--e-pearl);
+  text-align: center;
+  font-size: 12px;
+}
+
+
+/* VERSION MOBILE */
+
+@media (max-width: 760px) {
+
+  .chat-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .chat-sidebar {
+    height: auto;
+    max-height: 180px;
+  }
+
+  .chat-conversation {
+    height: 520px;
+  }
+
+  .chat-bubble {
+    max-width: 85%;
+  }
+
+}
+
+/* MESSAGES NON LUS */
+
+.chat-unread-count {
+  min-width: 23px;
+  height: 23px;
+  padding: 0 6px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 20px;
+  background: var(--e-fig);
+  color: white;
+  font-size: 11px;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+.chat-contact.active .chat-unread-count {
+  background: var(--e-butter);
+  color: var(--e-fig);
+}
+
+.chat-contact-info .chat-unread-preview {
+  font-weight: 700;
+  opacity: 1;
+}
+
+
+/* STATUT DE LECTURE */
+
+.chat-message-time {
+  display: flex;
+  align-items: center;
+}
+
+.chat-read-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.chat-read-status.read {
+  color: #487650;
+}

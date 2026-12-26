@@ -1,4 +1,3 @@
-
 import { Router } from "express";
 import mongoose from "mongoose";
 import ExchangeRequest from "../models/ExchangeRequest.js";
@@ -44,9 +43,11 @@ function calculateAge(value) {
 // DATE LIMITE POUR UN AGE DONNE
 
 function birthCutoff(age) {
+
   const now = new Date();
 
   const year = now.getUTCFullYear() - age;
+
   const month = now.getUTCMonth();
 
   const lastDay = new Date(
@@ -68,6 +69,7 @@ function birthCutoff(age) {
 router.use(requireAuth);
 
 router.use((req, res, next) => {
+
   const user = req.user;
 
   if (
@@ -167,6 +169,7 @@ function baseFilter(user) {
 // VERIFICATION DES PARAMETRES
 
 function readText(value, field) {
+
   if (value === undefined || value === "") {
     return "";
   }
@@ -183,6 +186,7 @@ function readText(value, field) {
 
 
 function readNumber(value, field, min, max) {
+
   if (value === undefined || value === "") {
     return undefined;
   }
@@ -209,11 +213,13 @@ function readNumber(value, field, min, max) {
 
 
 function readBoolean(value, field) {
+
   if (value === undefined || value === "") {
     return undefined;
   }
 
   if (value === "true") return true;
+
   if (value === "false") return false;
 
   throw new Error(`${field} invalide.`);
@@ -279,8 +285,7 @@ router.get("/", async (req, res) => {
     };
 
 
-    // FILTRES : PAYS, VILLE, STATUT CIVIL,
-    // STATUT PROFESSIONNEL ET MINHAJ
+    // FILTRES TEXTUELS
 
     const textFields = [
       "pays",
@@ -291,6 +296,7 @@ router.get("/", async (req, res) => {
     ];
 
     for (const field of textFields) {
+
       const value = readText(q[field], field);
 
       if (value) {
@@ -299,6 +305,7 @@ router.get("/", async (req, res) => {
             ? partialMatch(value)
             : exactMatch(value);
       }
+
     }
 
 
@@ -326,6 +333,7 @@ router.get("/", async (req, res) => {
       tailleMin !== undefined ||
       tailleMax !== undefined
     ) {
+
       filter.taille = {};
 
       if (tailleMin !== undefined) {
@@ -335,6 +343,7 @@ router.get("/", async (req, res) => {
       if (tailleMax !== undefined) {
         filter.taille.$lte = tailleMax;
       }
+
     }
 
 
@@ -359,6 +368,7 @@ router.get("/", async (req, res) => {
     );
 
     if (langues) {
+
       const values = langues
         .split(",")
         .map(langue => langue.trim())
@@ -375,6 +385,7 @@ router.get("/", async (req, res) => {
           $all: values.map(exactMatch)
         };
       }
+
     }
 
 
@@ -406,9 +417,11 @@ router.get("/", async (req, res) => {
     ) ?? 1;
 
   } catch (error) {
+
     return res.status(400).json({
       error: error.message
     });
+
   }
 
 
@@ -428,27 +441,63 @@ router.get("/", async (req, res) => {
   ]);
 
 
-    // DEMANDES DEJA REFUSEES PAR LE MEMBRE CONNECTE
+  // DETECTION DES DEMANDES REFUSEES
+
+  const memberIds = members.map(member => member._id);
 
   const rejectedRequests = await ExchangeRequest.find({
 
-    recipient: req.user._id,
-
     status: "rejected",
 
-    sender: {
-      $in: members.map(member => member._id)
-    }
+    $or: [
+
+      {
+        recipient: req.user._id,
+        sender: {
+          $in: memberIds
+        }
+      },
+
+      {
+        sender: req.user._id,
+        recipient: {
+          $in: memberIds
+        }
+      }
+
+    ]
 
   })
-    .select("sender")
+    .select("sender recipient")
     .lean();
 
-  const rejectedMemberIds = new Set(
 
-    rejectedRequests.map(request =>
-      String(request.sender)
-    )
+  // LES PROFILS QUE J'AI REFUSES
+
+  const rejectedByMeIds = new Set(
+
+    rejectedRequests
+      .filter(request =>
+        String(request.recipient) === String(req.user._id)
+      )
+      .map(request =>
+        String(request.sender)
+      )
+
+  );
+
+
+  // LES PROFILS QUI M'ONT REFUSE
+
+  const rejectedByOtherIds = new Set(
+
+    rejectedRequests
+      .filter(request =>
+        String(request.sender) === String(req.user._id)
+      )
+      .map(request =>
+        String(request.recipient)
+      )
 
   );
 
@@ -459,7 +508,11 @@ router.get("/", async (req, res) => {
 
       ...formatCard(member),
 
-      rejectedByMe: rejectedMemberIds.has(
+      rejectedByMe: rejectedByMeIds.has(
+        String(member._id)
+      ),
+
+      rejectedByOther: rejectedByOtherIds.has(
         String(member._id)
       )
 
@@ -518,6 +571,5 @@ router.get("/:id", async (req, res) => {
   });
 
 });
-
 
 export default router;

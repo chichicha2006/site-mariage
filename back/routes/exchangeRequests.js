@@ -1,8 +1,6 @@
-// gère l'envoi, l'acceptation, le refus, l'annula, la récup des demandes et le delai des 7j
 import { Router } from "express";
 import Message from "../models/Message.js";
 import mongoose from "mongoose";
-
 import User from "../models/User.js";
 import ExchangeRequest from "../models/ExchangeRequest.js";
 import { requireAuth } from "../middleware/auth.js";
@@ -244,6 +242,7 @@ router.post("/", async (req, res) => {
   });
 
   if (existing && !canSendRequest(existing)) {
+
     if (existing.status === "pending") {
       return res.status(409).json({
         error: "Une demande est déjà en attente entre ces deux membres."
@@ -275,27 +274,27 @@ router.post("/", async (req, res) => {
     let request;
 
     if (!existing) {
+
       request = await ExchangeRequest.create({
         pairKey,
         ...requestData
       });
+
     } else {
+
       request = await ExchangeRequest.findOneAndUpdate(
         {
           _id: existing._id,
           attemptId: existing.attemptId,
           status: "rejected",
-
           respondedAt: {
             $ne: null,
             $lte: new Date(Date.now() - REFUSAL_DELAY)
           }
         },
-
         {
           $set: requestData
         },
-
         {
           new: true,
           runValidators: true
@@ -315,6 +314,7 @@ router.post("/", async (req, res) => {
     });
 
   } catch (error) {
+
     if (error.code === 11000) {
       return res.status(409).json({
         error: "Une demande existe déjà. Veuillez actualiser."
@@ -329,6 +329,7 @@ router.post("/", async (req, res) => {
 // ETAT D'UNE DEMANDE ENTRE DEUX MEMBRES
 
 router.get("/with/:memberId", async (req, res) => {
+
   const member = await findMember(req.params.memberId);
 
   if (!canInteract(req.user, member)) {
@@ -355,28 +356,84 @@ router.get("/with/:memberId", async (req, res) => {
   });
 });
 
-// COMPTEUR DES DEMANDES RECUES EN ATTENTE
+
+// COMPTEURS DES NOTIFICATIONS
 
 router.get("/pending-count", async (req, res) => {
 
-  const pendingReceived =
-    await ExchangeRequest.countDocuments({
+  const [pendingReceived, requests] =
+    await Promise.all([
 
-      recipient: req.user._id,
+      ExchangeRequest.countDocuments({
+        recipient: req.user._id,
+        status: "pending"
+      }),
 
-      status: "pending"
+      ExchangeRequest.find({
+        status: "accepted",
+        $or: [
+          { sender: req.user._id },
+          { recipient: req.user._id }
+        ]
+      }).lean()
 
-    });
+    ]);
+
+  const memberIds = requests.map(request =>
+    String(request.sender) === String(req.user._id)
+      ? request.recipient
+      : request.sender
+  );
+
+  const members = await User.find({
+    _id: { $in: memberIds }
+  })
+    .select(MEMBER_FIELDS)
+    .lean();
+
+  const memberMap = new Map(
+    members.map(member => [
+      String(member._id),
+      member
+    ])
+  );
+
+  const allowedRequests = requests.filter(request => {
+
+    const otherId =
+      String(request.sender) === String(req.user._id)
+        ? request.recipient
+        : request.sender;
+
+    return canInteract(
+      req.user,
+      memberMap.get(String(otherId))
+    );
+
+  });
+
+  const unreadMessages = await Message.countDocuments({
+    conversation: {
+      $in: allowedRequests.map(request => request.attemptId)
+    },
+    sender: {
+      $ne: req.user._id
+    },
+    readAt: null
+  });
 
   return res.json({
-    pendingReceived
+    pendingReceived,
+    unreadMessages
   });
 
 });
 
+
 // RECUPERER LES DEMANDES RECUES OU ENVOYEES
 
 router.get("/", async (req, res) => {
+
   const direction = req.query.direction || "received";
 
   if (!["received", "sent"].includes(direction)) {
@@ -403,6 +460,7 @@ router.get("/", async (req, res) => {
       : { sender: req.user._id };
 
   if (req.query.status) {
+
     const validStatuses = [
       "pending",
       "accepted",
@@ -424,6 +482,7 @@ router.get("/", async (req, res) => {
     pendingReceived,
     pendingSent
   ] = await Promise.all([
+
     ExchangeRequest.find(filter)
       .sort({ requestedAt: -1, _id: -1 })
       .skip((page - 1) * PAGE_SIZE)
@@ -465,6 +524,7 @@ router.get("/", async (req, res) => {
   );
 
   const formattedRequests = requests.map(request => {
+
     const otherId =
       direction === "received"
         ? request.sender
@@ -475,6 +535,7 @@ router.get("/", async (req, res) => {
       req.user,
       memberMap.get(String(otherId))
     );
+
   });
 
   return res.json({
@@ -491,7 +552,8 @@ router.get("/", async (req, res) => {
   });
 });
 
-// CALCUL DU COMPTEUR
+
+// CALCUL DU COMPTEUR DES 15 JOURS
 
 function getConversationTiming(firstMessageAt) {
 
@@ -532,12 +594,10 @@ router.get("/conversations", async (req, res) => {
 
   const requests = await ExchangeRequest.find({
     status: "accepted",
-
     $or: [
       { sender: req.user._id },
       { recipient: req.user._id }
     ]
-
   })
     .sort({ respondedAt: -1 })
     .lean();
@@ -580,21 +640,39 @@ router.get("/conversations", async (req, res) => {
 
     {
       $group: {
+
         _id: "$conversation",
 
-        firstMessageAt: { $first: "$sentAt" },
-        lastMessage: { $last: "$content" },
-        lastMessageAt: { $last: "$sentAt" },
-        lastMessageSender: { $last: "$sender" },
+        firstMessageAt: {
+          $first: "$sentAt"
+        },
 
-        lastMessageReadAt: { $last: "$readAt" },
+        lastMessage: {
+          $last: "$content"
+        },
+
+        lastMessageAt: {
+          $last: "$sentAt"
+        },
+
+        lastMessageSender: {
+          $last: "$sender"
+        },
+
+        lastMessageReadAt: {
+          $last: {
+            $ifNull: ["$readAt", null]
+          }
+        },
 
         unreadCount: {
           $sum: {
             $cond: [
               {
                 $and: [
-                  { $ne: ["$sender", req.user._id] },
+                  {
+                    $ne: ["$sender", req.user._id]
+                  },
                   {
                     $eq: [
                       { $ifNull: ["$readAt", null] },
@@ -612,13 +690,13 @@ router.get("/conversations", async (req, res) => {
       }
     }
 
-      ]);
+  ]);
 
-      const summaryMap = new Map(
-        summaries.map(summary => [
-          String(summary._id),
-          summary
-        ])
+  const summaryMap = new Map(
+    summaries.map(summary => [
+      String(summary._id),
+      summary
+    ])
   );
 
   const conversations = requests.flatMap(request => {
@@ -639,6 +717,7 @@ router.get("/conversations", async (req, res) => {
     );
 
     return [{
+
       id: String(request.attemptId),
 
       member: formatMember(member),
@@ -648,20 +727,22 @@ router.get("/conversations", async (req, res) => {
       lastMessage: summary?.lastMessage || null,
 
       lastMessageAt: summary?.lastMessageAt || null,
+
       lastMessageMine: Boolean(
         summary &&
         String(summary.lastMessageSender) ===
         String(req.user._id)
       ),
 
-    lastMessageReadAt:
-      summary?.lastMessageReadAt || null,
+      lastMessageReadAt:
+        summary?.lastMessageReadAt || null,
 
       unreadCount: summary?.unreadCount || 0,
 
       ...getConversationTiming(
         summary?.firstMessageAt
       )
+
     }];
 
   });
@@ -687,7 +768,6 @@ async function findConversation(id, user) {
   const request = await ExchangeRequest.findOne({
     attemptId: id,
     status: "accepted",
-
     $or: [
       { sender: user._id },
       { recipient: user._id }
@@ -714,17 +794,15 @@ async function findConversation(id, user) {
 // FORMAT D'UN MESSAGE
 
 function formatMessage(message, user) {
-
   return {
     id: String(message._id),
     content: message.content,
     sentAt: message.sentAt,
-    readAt: message.readAt,
+    readAt: message.readAt || null,
 
     mine:
       String(message.sender) === String(user._id)
   };
-
 }
 
 
@@ -870,16 +948,12 @@ router.patch(
     await Message.updateMany(
       {
         _id: { $in: messageIds },
-
         conversation: conversation.attemptId,
-
         sender: {
           $ne: req.user._id
         },
-
         readAt: null
       },
-
       {
         $set: { readAt }
       }
@@ -894,10 +968,10 @@ router.patch(
 );
 
 
-
 // ACCEPTER, REFUSER OU ANNULER
 
 router.patch("/:id", async (req, res) => {
+
   const { action } = req.body || {};
 
   if (!mongoose.isObjectIdOrHexString(req.params.id)) {
@@ -914,7 +988,6 @@ router.patch("/:id", async (req, res) => {
 
   const request = await ExchangeRequest.findOne({
     attemptId: req.params.id,
-
     $or: [
       { sender: req.user._id },
       { recipient: req.user._id }
@@ -940,9 +1013,10 @@ router.patch("/:id", async (req, res) => {
     String(request.recipient) === String(req.user._id);
 
 
-  // ANNULATION : SUPPRESSION DEFINITIVE
+  // ANNULATION
 
   if (action === "cancel") {
+
     if (!isSender) {
       return res.status(403).json({
         error: "Seul l'expéditeur peut annuler la demande."
@@ -966,6 +1040,7 @@ router.patch("/:id", async (req, res) => {
       request: null,
       canSend: true
     });
+
   }
 
 
@@ -1008,14 +1083,12 @@ router.patch("/:id", async (req, res) => {
         : { recipient: req.user._id }
       )
     },
-
     {
       $set: {
         status: newStatus,
         respondedAt: new Date()
       }
     },
-
     {
       new: true,
       runValidators: true
@@ -1032,6 +1105,7 @@ router.patch("/:id", async (req, res) => {
     message,
     request: formatRequest(updated, req.user, otherMember)
   });
+
 });
 
 export default router;

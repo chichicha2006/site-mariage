@@ -1,6 +1,5 @@
 import { useEffect, useState, useRef } from "react";
 import { Link } from "react-router-dom";
-
 import { api } from "../../api";
 import MemberIcon from "../../components/member/MemberIcon";
 
@@ -19,6 +18,7 @@ function formatTime(date) {
 
 }
 
+
 // STATUT DU DERNIER MESSAGE
 
 function getLastMessageStatus(conversation) {
@@ -31,17 +31,18 @@ function getLastMessageStatus(conversation) {
     return null;
   }
 
+
   // MESSAGE DEJA LU
 
   if (conversation.lastMessageReadAt) {
     return "Lu";
   }
 
+
   // CALCUL DU TEMPS ECOULE
 
   const elapsed = Math.max(
     0,
-
     Date.now() -
     new Date(conversation.lastMessageAt).getTime()
   );
@@ -50,13 +51,22 @@ function getLastMessageStatus(conversation) {
     elapsed / 60000
   );
 
+
+  // MOINS D'UNE MINUTE
+
   if (minutes === 0) {
     return "Envoyé à l'instant";
   }
 
+
+  // MOINS D'UNE HEURE
+
   if (minutes < 60) {
     return `Envoyé il y a ${minutes}min`;
   }
+
+
+  // MOINS D'UNE JOURNEE
 
   const hours = Math.floor(minutes / 60);
 
@@ -64,11 +74,17 @@ function getLastMessageStatus(conversation) {
     return `Envoyé il y a ${hours}h`;
   }
 
+
+  // MOINS D'UNE SEMAINE
+
   const days = Math.floor(hours / 24);
 
   if (days < 7) {
     return `Envoyé il y a ${days}j`;
   }
+
+
+  // UNE OU DEUX SEMAINES
 
   const weeks = Math.floor(days / 7);
 
@@ -98,12 +114,14 @@ function getCountdown(conversation) {
 
 // CONVERSATION
 
-function Conversation({ conversation }) {
+function Conversation({
+  conversation,
+  onMessageSent
+}) {
 
   const [messages, setMessages] = useState([]);
   const [content, setContent] = useState("");
   const [timing, setTiming] = useState(null);
-
   const [loading, setLoading] = useState(true);
   const [sending, setSending] = useState(false);
   const [error, setError] = useState("");
@@ -176,7 +194,6 @@ function Conversation({ conversation }) {
 
                 await api(
                   `/exchange-requests/conversations/${conversation.id}/read`,
-
                   {
                     method: "PATCH",
                     body: { messageIds }
@@ -220,17 +237,29 @@ function Conversation({ conversation }) {
     const refresh = () => loadMessages(true);
 
     const interval = window.setInterval(() => {
+
       if (document.visibilityState === "visible") {
         refresh();
       }
+
     }, 5000);
 
-    window.addEventListener("focus", refresh);
+    window.addEventListener(
+      "focus",
+      refresh
+    );
 
     return () => {
+
       cancelled = true;
+
       window.clearInterval(interval);
-      window.removeEventListener("focus", refresh);
+
+      window.removeEventListener(
+        "focus",
+        refresh
+      );
+
     };
 
   }, [conversation.id, sending]);
@@ -241,8 +270,10 @@ function Conversation({ conversation }) {
   useEffect(() => {
 
     if (messagesRef.current) {
+
       messagesRef.current.scrollTop =
         messagesRef.current.scrollHeight;
+
     }
 
   }, [messages.length]);
@@ -269,7 +300,6 @@ function Conversation({ conversation }) {
 
       const result = await api(
         `/exchange-requests/conversations/${conversation.id}/messages`,
-
         {
           method: "POST",
           body: {
@@ -282,14 +312,18 @@ function Conversation({ conversation }) {
         previous.some(item =>
           item.id === result.message.id
         )
-
           ? previous
-
           : [...previous, result.message]
       );
 
       setTiming(result);
+
       setContent("");
+
+
+      // ACTUALISER IMMEDIATEMENT LA LISTE DE GAUCHE
+
+      onMessageSent(conversation.id, result);
 
     } catch (err) {
 
@@ -307,6 +341,7 @@ function Conversation({ conversation }) {
   return (
 
     <article className="exchange-card chat-conversation">
+
 
       {/* IDENTITE DU MEMBRE */}
 
@@ -334,7 +369,9 @@ function Conversation({ conversation }) {
       {/* COMPTEUR DES 15 JOURS */}
 
       <p className="chat-countdown">
+
         {getCountdown(currentTiming)}
+
       </p>
 
 
@@ -348,7 +385,9 @@ function Conversation({ conversation }) {
         {loading && (
 
           <p className="chat-empty">
+
             Chargement des messages...
+
           </p>
 
         )}
@@ -376,10 +415,13 @@ function Conversation({ conversation }) {
             }`}
           >
 
+
             {/* CONTENU DU MESSAGE */}
 
             <div className="chat-bubble">
+
               {message.content}
+
             </div>
 
 
@@ -444,7 +486,9 @@ function Conversation({ conversation }) {
           className="exchange-feedback exchange-error"
           role="alert"
         >
+
           {error}
+
         </p>
 
       )}
@@ -526,10 +570,16 @@ function Conversation({ conversation }) {
 export default function Exchanges() {
 
   const [conversations, setConversations] = useState([]);
+
+  // AUCUNE CONVERSATION SELECTIONNEE AU DEPART
+
   const [selectedId, setSelectedId] = useState(null);
 
   const [loading, setLoading] = useState(true);
+
   const [error, setError] = useState("");
+
+  const updateVersion = useRef(0);
 
 
   // CHARGEMENT DES CONVERSATIONS
@@ -545,28 +595,34 @@ export default function Exchanges() {
 
       inFlight = true;
 
+      const version = updateVersion.current;
+
       try {
 
         const result = await api(
           "/exchange-requests/conversations"
         );
 
-        if (!cancelled) {
+        if (
+          !cancelled &&
+          version === updateVersion.current
+        ) {
 
           setConversations(result.conversations);
 
 
-          // CONSERVER LA CONVERSATION OUVERTE
+          // CONSERVER UNIQUEMENT UNE CONVERSATION
+          // SELECTIONNEE MANUELLEMENT
 
           setSelectedId(previous =>
 
+            previous !== null &&
             result.conversations.some(
               item => item.id === previous
             )
 
               ? previous
-
-              : result.conversations[0]?.id || null
+              : null
 
           );
 
@@ -604,7 +660,10 @@ export default function Exchanges() {
 
     }, 5000);
 
-    window.addEventListener("focus", refresh);
+    window.addEventListener(
+      "focus",
+      refresh
+    );
 
     return () => {
 
@@ -612,24 +671,80 @@ export default function Exchanges() {
 
       window.clearInterval(interval);
 
-      window.removeEventListener("focus", refresh);
+      window.removeEventListener(
+        "focus",
+        refresh
+      );
 
     };
 
   }, []);
 
 
-  // CONVERSATION SELECTIONNEE
+  // ACTUALISER LE DERNIER MESSAGE APRES UN ENVOI
+
+  function handleMessageSent(conversationId, result) {
+
+    updateVersion.current++;
+
+    setConversations(previous =>
+
+      previous.map(conversation =>
+
+        conversation.id === conversationId
+
+          ? {
+
+              ...conversation,
+
+              lastMessage: result.message.content,
+
+              lastMessageAt: result.message.sentAt,
+
+              lastMessageMine: true,
+
+              lastMessageReadAt:
+                result.message.readAt || null,
+
+              firstMessageAt: result.firstMessageAt,
+
+              expiresAt: result.expiresAt,
+
+              remainingDays: result.remainingDays,
+
+              isClosed: result.isClosed
+
+            }
+
+          : conversation
+
+      ).sort((a, b) =>
+
+        new Date(b.lastMessageAt || b.acceptedAt) -
+        new Date(a.lastMessageAt || a.acceptedAt)
+
+      )
+
+    );
+
+  }
+
+
+  // CONVERSATION SELECTIONNEE MANUELLEMENT
 
   const selectedConversation =
-    conversations.find(item => item.id === selectedId)
-    || conversations[0]
-    || null;
+
+    conversations.find(
+      item => item.id === selectedId
+    ) || null;
 
 
   return (
 
     <section className="exchange-page">
+
+
+      {/* TITRE DE LA PAGE */}
 
       <header className="exchange-page-heading">
 
@@ -645,7 +760,9 @@ export default function Exchanges() {
       {loading && (
 
         <div className="exchange-empty">
+
           Chargement des échanges...
+
         </div>
 
       )}
@@ -656,7 +773,9 @@ export default function Exchanges() {
       {!loading && error && (
 
         <div className="exchange-empty" role="alert">
+
           {error}
+
         </div>
 
       )}
@@ -674,15 +793,19 @@ export default function Exchanges() {
           <h3>Aucun échange</h3>
 
           <p>
+
             Vos conversations apparaîtront ici
             après l'acceptation d'une demande.
+
           </p>
 
           <Link
             to="/espace-membre/demandes"
             className="exchange-btn exchange-btn-primary"
           >
+
             Voir mes demandes
+
           </Link>
 
         </div>
@@ -693,7 +816,7 @@ export default function Exchanges() {
       {/* MESSAGERIE */}
 
       {!loading && !error &&
-        selectedConversation && (
+        conversations.length > 0 && (
 
         <div className="chat-layout">
 
@@ -702,129 +825,148 @@ export default function Exchanges() {
 
           <aside className="exchange-card chat-sidebar">
 
-            {conversations.map(conversation => (
+            {conversations.map(conversation => {
 
-              <button
-                key={conversation.id}
-                type="button"
+              const lastMessageStatus =
+                getLastMessageStatus(conversation);
 
-                aria-pressed={
-                  selectedConversation.id === conversation.id
-                }
+              return (
 
-                className={`chat-contact ${
-                  selectedConversation.id === conversation.id
-
-                    ? "active"
-
-                    : ""
-                }`}
-
-                onClick={() =>
-                  setSelectedId(conversation.id)
-                }
-              >
-
-                {/* AVATAR */}
-
-                <span className="exchange-avatar">
-
-                  {conversation.member.pseudo
-                    .charAt(0)
-                    .toUpperCase()}
-
-                </span>
+                <button
+                  key={conversation.id}
+                  type="button"
+                  aria-pressed={
+                    selectedId === conversation.id
+                  }
+                  className={`chat-contact ${
+                    selectedId === conversation.id
+                      ? "active"
+                      : ""
+                  }`}
+                  onClick={() =>
+                    setSelectedId(conversation.id)
+                  }
+                >
 
 
-                {/* PSEUDO ET DERNIER MESSAGE */}
+                  {/* AVATAR */}
 
-                <div className="chat-contact-info">                                    
-                  <strong>
-                    {conversation.member.pseudo}
-                  </strong>
+                  <span className="exchange-avatar">
 
-                  <div className="chat-preview-row">
-                    <small
-                      className={`chat-last-message ${
-                        conversation.unreadCount > 0
-                          ? "chat-unread-preview"
-                          : ""
-                      }`}
-                    >
-
-                      {conversation.isClosed
-                        ? "Discussion terminée"
-                        : conversation.lastMessage ||
-                          "Aucun message"}
-
-                    </small>
-
-
-                    {/* STATUT DU DERNIER MESSAGE ENVOYE */}
-                    {getLastMessageStatus(conversation) && (
-                      <span className="chat-preview-status">
-                        {getLastMessageStatus(conversation)}
-                        {conversation.lastMessageReadAt && (
-
-                          <svg
-                            width="12"
-                            height="12"
-                            viewBox="0 0 24 24"
-                            fill="none"
-                            stroke="currentColor"
-                            strokeWidth="2"
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                            aria-hidden="true"
-                          >
-                            <path d="m3 12 4 4L17 6" />
-                            <path d="m11 16 10-10" />
-
-                          </svg>
-
-                        )}
-                      </span>
-                    )}
-                  </div>
-
-                </div>
-
-
-                {/* COMPTEUR DES MESSAGES NON LUS */}
-
-                {conversation.unreadCount > 0 && (
-
-                  <span
-                    className="chat-unread-count"
-
-                    aria-label={
-                      `${conversation.unreadCount} messages non lus`
-                    }
-                  >
-
-                    {conversation.unreadCount > 99
-
-                      ? "99+"
-
-                      : conversation.unreadCount}
+                    {conversation.member.pseudo
+                      .charAt(0)
+                      .toUpperCase()}
 
                   </span>
 
-                )}
 
-              </button>
+                  {/* PSEUDO ET DERNIER MESSAGE */}
 
-            ))}
+                  <div className="chat-contact-info">
+
+                    <strong>
+
+                      {conversation.member.pseudo}
+
+                    </strong>
+
+
+                    <div className="chat-preview-row">
+
+                      <small
+                        className={`chat-last-message ${
+                          conversation.unreadCount > 0
+                            ? "chat-unread-preview"
+                            : ""
+                        }`}
+                      >
+
+                        {conversation.isClosed
+                          ? "Discussion terminée"
+                          : conversation.lastMessage ||
+                            "Aucun message"}
+
+                      </small>
+
+
+                      {/* STATUT DU DERNIER MESSAGE ENVOYE */}
+
+                      {lastMessageStatus && (
+
+                        <span className="chat-preview-status">
+
+                          {lastMessageStatus}
+
+                          {conversation.lastMessageReadAt && (
+
+                            <svg
+                              width="12"
+                              height="12"
+                              viewBox="0 0 24 24"
+                              fill="none"
+                              stroke="currentColor"
+                              strokeWidth="2"
+                              strokeLinecap="round"
+                              strokeLinejoin="round"
+                              aria-hidden="true"
+                            >
+
+                              <path d="m3 12 4 4L17 6" />
+
+                              <path d="m11 16 10-10" />
+
+                            </svg>
+
+                          )}
+
+                        </span>
+
+                      )}
+
+                    </div>
+
+                  </div>
+
+
+                  {/* COMPTEUR DES MESSAGES NON LUS */}
+
+                  {conversation.unreadCount > 0 && (
+
+                    <span
+                      className="chat-unread-count"
+                      aria-label={
+                        `${conversation.unreadCount} messages non lus`
+                      }
+                    >
+
+                      {conversation.unreadCount > 99
+                        ? "99+"
+                        : conversation.unreadCount}
+
+                    </span>
+
+                  )}
+
+                </button>
+
+              );
+
+            })}
 
           </aside>
 
 
-          {/* DISCUSSION OUVERTE */}
+          {/* DISCUSSION UNIQUEMENT APRES UN CLIC */}
 
-          <Conversation
-            key={selectedConversation.id}
-            conversation={selectedConversation}
-          />
+          {selectedConversation && (
+
+            <Conversation
+              key={selectedConversation.id}
+              conversation={selectedConversation}
+              onMessageSent={handleMessageSent}
+            />
+
+          )}
 
         </div>
 

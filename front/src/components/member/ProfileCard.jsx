@@ -1,6 +1,6 @@
-// petite carte des 5 infos princip 
 import { Link } from "react-router-dom";
 import MemberIcon from "./MemberIcon";
+
 
 export default function ProfileCard({
   member,
@@ -20,6 +20,7 @@ export default function ProfileCard({
 
     <article className="discover-profile-card">
 
+
       {/* HAUT DE LA CARTE */}
 
       <div className="discover-card-cover">
@@ -28,7 +29,9 @@ export default function ProfileCard({
           className="discover-card-avatar"
           aria-hidden="true"
         >
+
           {initial}
+
         </div>
 
       </div>
@@ -41,28 +44,52 @@ export default function ProfileCard({
         <h3>{member.pseudo}</h3>
 
         <p className="discover-card-age">
+
           {member.age !== null &&
            member.age !== undefined
             ? `${member.age} ans`
             : "Âge non renseigné"}
+
         </p>
 
         <p className="discover-card-location">
+
           {location || "Lieu non renseigné"}
+
         </p>
 
         <span className="discover-civil-status">
+
           {member.statutCivil || "Non renseigné"}
+
         </span>
 
-        {/* DEMANDE DEJA REFUSEE */}
+
+        {/* J'AI REFUSE SA DEMANDE */}
+
         {member.rejectedByMe && (
 
           <p className="discover-rejected-note">
+
             Vous avez déjà refusé sa demande.
+
           </p>
 
         )}
+
+
+        {/* LE MEMBRE A REFUSE MA DEMANDE */}
+
+        {member.rejectedByOther && (
+
+          <p className="discover-rejected-note">
+
+            Votre demande a été refusée.
+
+          </p>
+
+        )}
+
 
         {/* VOIR LE PROFIL */}
 
@@ -85,4 +112,5 @@ export default function ProfileCard({
     </article>
 
   );
+
 }
